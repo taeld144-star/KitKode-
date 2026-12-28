@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23181425'/%3E%3Ctext x='32' y='46' font-family='Arial, sans-serif' font-size='42' font-weight='bold' text-anchor='middle' fill='%23a78bfa'%3EX%3C/text%3E%3C/svg%3E">
 <title>Хексли Колледж — заметки</title>
+
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -20,7 +21,7 @@
     --accent-soft: rgba(124, 58, 237, 0.12);
     --hl: rgba(124, 58, 237, 0.28);
     --shadow: 0 2px 10px rgba(20, 10, 40, 0.07);
-        --formula-color: rgba(0, 0, 0, 0.10);
+    --formula-color: rgba(0, 0, 0, 0.10);
   }
 
   body[data-theme="dark"] {
@@ -561,12 +562,12 @@
     let html = '';
     for (let i = 0; i < COUNT; i++) {
       const text = FORMULAS[i % FORMULAS.length];
-      const left = Math.random() * 96;          // % ширины
-      const top = Math.random() * 96;           // % высоты
-      const size = 14 + Math.random() * 30;     // размер шрифта
-      const rot = Math.round((Math.random() * 50 - 25)); // наклон −25°…25°
-      const dur = 6 + Math.random() * 10;       // скорость дрейфа
-      const delay = -Math.random() * 10;        // чтобы двигались вразнобой
+      const left = Math.random() * 96;
+      const top = Math.random() * 96;
+      const size = 14 + Math.random() * 30;
+      const rot = Math.round((Math.random() * 50 - 25));
+      const dur = 6 + Math.random() * 10;
+      const delay = -Math.random() * 10;
       html += `<span style="left:${left.toFixed(1)}%;top:${top.toFixed(1)}%;
         font-size:${size.toFixed(0)}px;--rot:${rot}deg;
         animation-duration:${dur.toFixed(1)}s;animation-delay:${delay.toFixed(1)}s">${text}</span>`;
@@ -955,3 +956,4 @@
 </script>
 </body>
 </html>
+
