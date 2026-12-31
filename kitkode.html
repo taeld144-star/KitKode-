@@ -1,0 +1,2071 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23181425'/%3E%3Ctext x='32' y='46' font-family='Arial, sans-serif' font-size='42' font-weight='bold' text-anchor='middle' fill='%23a78bfa'%3EX%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<title>Хексли Колледж — заметки</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  [hidden] { display: none !important; }
+
+  :root {
+    --bg: #0f0d17;
+    --bg-soft: #171423;
+    --card: #1b1830;
+    --text: #f4f2fb;
+    --muted: #9d94b8;
+    --border: #2b2544;
+    --accent: #7b5cff;
+    --accent-2: #c6f135;
+    --accent-soft: rgba(123, 92, 255, 0.18);
+    --hl: rgba(123, 92, 255, 0.35);
+    --shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    --formula-color: rgba(198, 241, 53, 0.07);
+    --radius: 18px;
+  }
+
+  body[data-theme="light"] {
+    --bg: #f4f2fb;
+    --bg-soft: #ece9f7;
+    --card: #ffffff;
+    --text: #17141f;
+    --muted: #7a7391;
+    --border: #e3ddf2;
+    --accent: #6b47ff;
+    --accent-2: #5f9c00;
+    --accent-soft: rgba(107, 71, 255, 0.10);
+    --hl: rgba(107, 71, 255, 0.22);
+    --shadow: 0 4px 16px rgba(30, 15, 70, 0.10);
+    --formula-color: rgba(23, 20, 31, 0.10);
+  }
+
+  /* Зимний фон: холодные сумерки вместо летних пятен */
+  body {
+    font-family: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(123, 92, 255, 0.18), transparent 60%),
+      radial-gradient(700px 400px at -10% 20%, rgba(120, 170, 255, 0.10), transparent 60%),
+      radial-gradient(500px 350px at 50% 110%, rgba(198, 241, 53, 0.05), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 32px 20px 60px;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  /* ---------- Математический фон ---------- */
+  .formula-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+  }
+  .formula-bg span {
+    position: absolute;
+    font-family: 'Cambria Math', 'Times New Roman', serif;
+    color: var(--formula-color);
+    white-space: nowrap;
+    line-height: 1;
+    animation: drift ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    from { transform: translateY(0) rotate(var(--rot)); }
+    to   { transform: translateY(-18px) rotate(var(--rot)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .formula-bg span { animation: none; }
+  }
+
+  /* ---------- Зимний снег ---------- */
+  #snowCanvas {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  body[data-theme="light"] #snowCanvas { opacity: 0.85; }
+  @media (prefers-reduced-motion: reduce) {
+    #snowCanvas { display: none; }
+  }
+
+  .container { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; }
+
+  /* Заголовок на своей строке, кнопки — отдельной линией ниже */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    text-align: center;
+  }
+  h1::after {
+    content: ' ❄️';
+    font-size: 0.75em;
+    vertical-align: middle;
+  }
+  h1 span {
+    color: var(--accent-2);
+    background: linear-gradient(90deg, var(--accent), #b38bff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  body[data-theme="light"] h1 span {
+    -webkit-text-fill-color: var(--accent);
+  }
+  .header-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .side-btn {
+    width: 44px; height: 44px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 18px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .side-btn:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .tagline {
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+
+  /* ---------- Плашка напоминаний ---------- */
+  .reminder-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 60;
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 8px 16px;
+    background: linear-gradient(90deg, var(--accent), #9a6bff);
+    color: #fff;
+    font-size: 14px;
+    box-shadow: 0 4px 20px rgba(123, 92, 255, 0.5);
+  }
+  .reminder-bar button {
+    border: none;
+    background: rgba(255,255,255,0.25);
+    color: #fff;
+    border-radius: 999px;
+    padding: 4px 14px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+  }
+  .reminder-bar button:hover { background: rgba(255,255,255,0.4); }
+
+  /* ---------- Вкладки разделов ---------- */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .tab {
+    padding: 8px 18px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .tab:hover:not(.active) { border-color: var(--accent); }
+
+  .search {
+    width: 100%;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 16px;
+    background: var(--card);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .search:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+
+  .editor {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 30px;
+    box-shadow: var(--shadow);
+    position: relative;
+  }
+  .editor input[type="text"] {
+    width: 100%;
+    border: none;
+    outline: none;
+    font-family: inherit;
+    background: transparent;
+    color: var(--text);
+    font-size: 19px;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+  .editor-text {
+    min-height: 90px;
+    max-height: 320px;
+    overflow-y: auto;
+    font-size: 15px;
+    line-height: 1.6;
+    outline: none;
+  }
+  .editor-text:empty::before {
+    content: attr(data-placeholder);
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .editor-text ::selection, .editor-text::selection { background: var(--hl); }
+  .editor-text ol, .note .body ol { margin: 6px 0; padding-left: 26px; }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .toolbar button, .photo-btn {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+    min-width: 38px;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .toolbar button:hover, .photo-btn:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .toolbar button.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Раскрывающаяся панель форматирования */
+  .fmt-popup {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 45;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    max-width: 300px;
+  }
+  .fmt-popup button {
+    padding: 8px 13px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-soft);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    min-width: 38px;
+    transition: all 0.15s;
+  }
+  .fmt-popup button:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .fmt-popup button.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .fmt-popup button s { text-decoration: line-through; }
+
+  /* Запись голоса — пульсирующая кнопка */
+  .mic-active {
+    animation: micPulse 1.2s ease-in-out infinite;
+    border-color: var(--accent-2) !important;
+    color: var(--accent-2) !important;
+  }
+  @keyframes micPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(198, 241, 53, 0.4); }
+    50%      { box-shadow: 0 0 0 8px rgba(198, 241, 53, 0); }
+  }
+
+  /* Строка метаданных: раздел, напоминание, цвет карточки */
+  .meta-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .meta-row input[type="text"], .meta-row input[type="datetime-local"] {
+    padding: 7px 14px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg-soft);
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    width: auto;
+  }
+  .meta-row input:focus { border-color: var(--accent); }
+  .note-colors { display: flex; gap: 6px; align-items: center; }
+  .nswatch {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid var(--border);
+    transition: transform 0.15s;
+  }
+  .nswatch.active { border-color: var(--text); transform: scale(1.15); }
+
+  /* Чек-листы */
+  .chk {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 3px 0;
+    cursor: pointer;
+  }
+  .chk .box {
+    width: 17px; height: 17px;
+    min-width: 17px;
+    border: 2px solid var(--accent);
+    border-radius: 6px;
+    margin-top: 3px;
+    position: relative;
+  }
+  .chk[data-done="1"] .box::after {
+    content: '✓';
+    position: absolute;
+    top: -4px; left: 1px;
+    color: var(--accent-2);
+    font-size: 14px;
+    font-weight: bold;
+  }
+  .chk[data-done="1"] .chk-text { text-decoration: line-through; opacity: 0.55; }
+
+  /* Ряд картинок: фото + рисунок рядом */
+  .previews {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .media-preview {
+    position: relative;
+    max-width: 260px;
+  }
+  .media-preview img {
+    width: 100%;
+    max-height: 220px;
+    object-fit: contain;
+    border-radius: 12px;
+    display: block;
+    background: #ffffff;
+  }
+  #drawPreviewImg { cursor: pointer; }
+  .media-preview button {
+    position: absolute;
+    top: 8px; right: 8px;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(12, 10, 18, 0.7);
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .save-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .save-btn {
+    padding: 12px 32px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), #9a6bff);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 4px 16px rgba(123, 92, 255, 0.4);
+    transition: transform 0.15s, filter 0.2s;
+  }
+  .save-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+  .counter { font-size: 12px; color: var(--muted); }
+
+  /* Плашка «рисунок свёрнут» */
+  .draw-minimized {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 9px 16px;
+    border: 1.5px dashed var(--accent);
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .draw-minimized:hover { border-style: solid; }
+
+  /* ---------- Окна ---------- */
+  .draw-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 5, 18, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .draw-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    max-width: 860px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    max-height: 92vh;
+    overflow-y: auto;
+    position: relative;
+  }
+  .draw-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .draw-head .title { font-weight: 800; font-size: 17px; }
+  .draw-head button {
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-family: inherit;
+  }
+  .draw-head button:hover { background: var(--accent-soft); }
+  #draftText {
+    width: 100%;
+    height: 280px;
+    resize: vertical;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-soft);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.6;
+    outline: none;
+  }
+  #draftText:focus { border-color: var(--accent); }
+
+  /* ---------- ИИ-чат ---------- */
+  .chat-messages {
+    height: 380px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 6px 4px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-soft);
+  }
+  .chat-msg {
+    max-width: 85%;
+    padding: 10px 15px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .chat-msg.user {
+    align-self: flex-end;
+    background: linear-gradient(90deg, var(--accent), #9a6bff);
+    color: #fff;
+    border-bottom-right-radius: 5px;
+  }
+  .chat-msg.ai {
+    align-self: flex-start;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 5px;
+  }
+  .chat-msg.typing { color: var(--muted); font-style: italic; }
+  .chat-input-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    align-items: center;
+  }
+  .chat-input-row input {
+    flex: 1;
+    padding: 11px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--text);
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+  }
+  .chat-input-row input:focus { border-color: var(--accent); }
+  .chat-input-row .send-btn {
+    width: 44px; height: 44px;
+    min-width: 44px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), #9a6bff);
+    color: #fff;
+    font-size: 17px;
+    cursor: pointer;
+  }
+  .chat-input-row .send-btn:hover { filter: brightness(1.12); }
+  .ai-settings {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    padding: 10px;
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+  }
+  .ai-settings input {
+    flex: 1;
+    min-width: 140px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--text);
+    font-size: 12px;
+    font-family: inherit;
+    outline: none;
+  }
+  .ai-settings input:focus { border-color: var(--accent); }
+  .ai-settings button {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Режим фокуса */
+  .focus-overlay {
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(800px 400px at 80% -5%, rgba(123, 92, 255, 0.2), transparent 60%),
+      var(--bg);
+    z-index: 70;
+    overflow-y: auto;
+    padding: 40px 20px;
+  }
+  .focus-box {
+    max-width: 760px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 30px;
+    box-shadow: var(--shadow);
+  }
+  .focus-body {
+    font-size: 17px;
+    line-height: 1.7;
+    word-break: break-word;
+  }
+  .focus-body img { max-width: 100%; border-radius: 12px; margin-top: 14px; }
+  .focus-body .hl { background: var(--hl); border-radius: 3px; padding: 0 2px; }
+
+  .draw-tools {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .draw-tools button {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text);
+    font-size: 15px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .draw-tools button.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .draw-tools input[type="color"] {
+    width: 34px; height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: transparent;
+    cursor: pointer;
+    padding: 2px;
+  }
+  .draw-tools input[type="range"] { width: 90px; accent-color: var(--accent); }
+  .draw-tools label {
+    font-size: 13px;
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .swatches { display: flex; gap: 5px; }
+  .swatch {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    cursor: pointer;
+  }
+  .swatch.active { border-color: var(--accent); transform: scale(1.15); }
+  #drawCanvas {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #ffffff;
+    cursor: crosshair;
+    touch-action: none;
+    display: block;
+  }
+  .draw-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .draw-actions button {
+    padding: 9px 18px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .draw-actions .primary {
+    background: linear-gradient(90deg, var(--accent), #9a6bff);
+    border-color: transparent;
+    color: #fff;
+    font-weight: 800;
+  }
+  .draw-actions .primary:hover { filter: brightness(1.12); }
+  .draw-actions button:hover:not(.primary) { background: var(--accent-soft); border-color: var(--accent); }
+
+  /* ---------- Заметки ---------- */
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+  }
+  .note {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+  }
+  .note:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 8px 24px rgba(123, 92, 255, 0.25);
+  }
+  .note h3 { font-size: 16px; margin-bottom: 8px; word-break: break-word; }
+  .note .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .note .chip {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 11px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    cursor: pointer;
+  }
+  body[data-theme="dark"] .note .chip { color: #bda7ff; }
+  .note .chip:hover { filter: brightness(1.2); }
+  .note .body {
+    font-size: 14px;
+    line-height: 1.6;
+    word-break: break-word;
+    flex: 1;
+  }
+  .note .body .hl { background: var(--hl); border-radius: 3px; padding: 0 2px; }
+  .note .media-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .note .media-row img {
+    max-width: calc(50% - 5px);
+    min-width: 110px;
+    max-height: 200px;
+    object-fit: contain;
+    border-radius: 10px;
+    background: #ffffff;
+  }
+  .note .meta-line { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .note .meta-line .bell { color: var(--accent-2); font-weight: 700; }
+  .note .actions { display: flex; gap: 4px; margin-top: 10px; flex-wrap: wrap; }
+  .note .actions button {
+    border: none;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    font-size: 13px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-family: inherit;
+  }
+  .note .actions button:hover { background: var(--accent-soft); }
+  .note .actions .pinned { background: var(--accent-soft); }
+  .note .actions .delete:hover { background: rgba(220, 60, 60, 0.18); color: #ff7a7a; }
+
+  .empty { grid-column: 1/-1; text-align: center; color: var(--muted); padding: 40px 0; }
+  .empty::after { content: ' ❄️'; }
+
+  /* ---------- Зимний иней на карточках и окнах ---------- */
+  .note::before, .editor::before, .draw-box::before {
+    content: '';
+    position: absolute;
+    left: 12px; right: 12px; top: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, rgba(190, 220, 255, 0.35), transparent);
+  }
+
+  /* ---------- Всплывающие подсказки ---------- */
+  .tip-bubble {
+    position: fixed;
+    z-index: 100;
+    max-width: 260px;
+    padding: 7px 14px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #2b2544, #3a2f5e);
+    border: 1px solid #4a3f78;
+    color: #f4f2fb;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+  }
+  .tip-bubble.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  body[data-theme="light"] .tip-bubble {
+    background: linear-gradient(90deg, #17141f, #322a4d);
+    border-color: #4a3f78;
+    color: #fff;
+  }
+
+  /* ---------- Адаптация под телефон ---------- */
+  @media (max-width: 600px) {
+    body { padding: 20px 12px 40px; }
+    h1 { font-size: 27px; }
+    .side-btn { width: 40px; height: 40px; font-size: 16px; }
+    .editor { padding: 16px; }
+    .editor input[type="text"] { font-size: 17px; }
+    .meta-row input[type="datetime-local"] { max-width: 190px; }
+    .chat-messages { height: 300px; }
+    .draw-box { padding: 12px; }
+    .note { padding: 14px; }
+    .fmt-popup { left: 0; right: auto; max-width: calc(100vw - 60px); }
+  }
+</style>
+</head>
+<body data-theme="dark">
+
+<!-- Плашка напоминаний -->
+<div class="reminder-bar" id="reminderBar" hidden></div>
+
+<!-- Слой с формулами на фоне -->
+<div class="formula-bg" id="formulaBg" aria-hidden="true"></div>
+
+<!-- Зимний снег -->
+<canvas id="snowCanvas"></canvas>
+
+<div class="container">
+
+  <header>
+    <h1>Хексли <span>Колледж</span></h1>
+  </header>
+  <div class="header-row">
+    <button class="side-btn" onclick="openDraft()" title="Черновик — быстрые мысли без сохранения в заметки">📝</button>
+    <button class="side-btn" onclick="openChat()" title="ИИ-ассистент — спросить что угодно">🤖</button>
+    <button class="side-btn" onclick="exportAll()" title="Скачать все заметки — резервная копия">⬇️</button>
+    <button class="side-btn" id="themeBtn" onclick="toggleTheme()" title="Сменить тему">🌙</button>
+  </div>
+  <p class="tagline">Личные заметки студентов</p>
+
+  <div class="tabs" id="tabs"></div>
+  <input class="search" id="search" placeholder="Поиск по заметкам… (можно #тег)">
+
+  <div class="editor">
+    <input type="text" id="title" placeholder="Заголовок ☃️">
+    <div class="toolbar">
+      <button type="button" id="fmtBtn" onclick="toggleFmtPopup(event)" title="Форматирование текста — жирный, курсив, списки, маркер и другое">Аа</button>
+      <button type="button" id="micBtn" onmousedown="event.preventDefault()" onclick="toggleDictation('editor')" title="Ввести текст голосом — диктуйте, текст появится в заметке">🎤</button>
+      <label class="photo-btn" title="Прикрепить фото">📷<input type="file" id="photoInput" accept="image/*" hidden onchange="pickPhoto(this)"></label>
+      <button type="button" class="photo-btn" onclick="openDraw()" title="Нарисовать рисунок для заметки">🎨</button>
+
+      <!-- Панель форматирования -->
+      <div class="fmt-popup" id="fmtPopup" hidden>
+        <button type="button" onmousedown="event.preventDefault()" onclick="fmt('bold'); closeFmtPopup()" title="Жирный"><b>Ж</b></button>
+        <button type="button" onmousedown="event.preventDefault()" onclick="fmt('italic'); closeFmtPopup()" title="Курсив"><i>К</i></button>
+        <button type="button" onmousedown="event.preventDefault()" onclick="fmt('underline'); closeFmtPopup()" title="Подчёркнутый"><u>Ч</u></button>
+        <button type="button" onmousedown="event.preventDefault()" onclick="fmt('strikeThrough'); closeFmtPopup()" title="Зачёркнутый"><s>З</s></button>
+        <button type="button" onmousedown="event.preventDefault()" onclick="fmt('insertOrderedList'); closeFmtPopup()" title="Нумерованный список">1.</button>
+        <button type="button" onmousedown="event.preventDefault()" onclick="fmt('insertUnorderedList'); closeFmtPopup()" title="Список с точками">•</button>
+        <button type="button" onmousedown="event.preventDefault()" onclick="insertChecklist(); closeFmtPopup()" title="Вставить чек-лист — пункты с галочками">☑</button>
+        <button type="button" onmousedown="event.preventDefault()" onclick="calcSelection(); closeFmtPopup()" title="Посчитать выделенное выражение, например 12*45+2">🧮</button>
+        <button type="button" onmousedown="event.preventDefault()" onclick="highlight(); closeFmtPopup()" title="Выделить как маркером">🖍</button>
+        <button type="button" onmousedown="event.preventDefault()" onclick="clearHighlight(); closeFmtPopup()" title="Убрать выделение маркером">Снять</button>
+        <button type="button" id="spellBtn" class="active" onmousedown="event.preventDefault()" onclick="toggleSpell()" title="Проверка орфографии вкл/выкл">abc</button>
+      </div>
+    </div>
+    <div class="meta-row">
+      <input type="text" id="sectionInput" list="sections" placeholder="Раздел" title="Раздел заметки — появится вкладкой сверху">
+      <datalist id="sections"></datalist>
+      <input type="datetime-local" id="reminderInput" title="Напоминание — в это время всплывёт плашка">
+      <div class="note-colors" id="noteColors" title="Цвет карточки заметки">
+        <span class="nswatch active" onclick="pickNoteColor(this,'')" title="Обычный цвет"></span>
+        <span class="nswatch" style="background:#ec4899" onclick="pickNoteColor(this,'#ec4899')" title="Розовая карточка"></span>
+        <span class="nswatch" style="background:#8b5cf6" onclick="pickNoteColor(this,'#8b5cf6')" title="Фиолетовая карточка"></span>
+        <span class="nswatch" style="background:#3b82f6" onclick="pickNoteColor(this,'#3b82f6')" title="Голубая карточка"></span>
+        <span class="nswatch" style="background:#10b981" onclick="pickNoteColor(this,'#10b981')" title="Зелёная карточка"></span>
+        <span class="nswatch" style="background:#f59e0b" onclick="pickNoteColor(this,'#f59e0b')" title="Жёлтая карточка"></span>
+        <span class="nswatch" style="background:#ef4444" onclick="pickNoteColor(this,'#ef4444')" title="Красная карточка"></span>
+      </div>
+    </div>
+    <div id="editorText" class="editor-text" contenteditable="true" spellcheck="true" data-placeholder="Текст заметки… #теги можно писать прямо здесь"></div>
+    <div class="previews" id="previews">
+      <div class="media-preview" id="photoPreview" hidden>
+        <img id="previewImg" alt="Фото">
+        <button type="button" onclick="removePhoto()" title="Удалить фото">🗑</button>
+      </div>
+      <div class="media-preview" id="drawPreview" hidden>
+        <img id="drawPreviewImg" alt="Рисунок" onclick="openDrawWithCurrent()" title="Дорисовать — откроет холст с этим рисунком">
+        <button type="button" onclick="removeDrawing()" title="Удалить рисунок">🗑</button>
+      </div>
+    </div>
+    <div class="draw-minimized" id="drawMinimized" hidden onclick="openDrawWithCurrent()">
+      🎨 Рисунок свёрнут — нажмите, чтобы продолжить
+    </div>
+    <div class="save-row">
+      <button class="save-btn" id="saveBtn" onclick="save()" title="Сохранить заметку (Ctrl+Enter)">Добавить</button>
+      <span class="counter" id="charCount"></span>
+    </div>
+  </div>
+
+  <div class="notes" id="notes"></div>
+</div>
+
+<!-- ИИ-чат -->
+<div class="draw-modal" id="chatModal" hidden>
+  <div class="draw-box">
+    <div class="draw-head">
+      <div class="title">🤖 ИИ-ассистент</div>
+      <div>
+        <button type="button" onclick="toggleAiSettings()" title="Подключить свой API-ключ (для стабильной работы)">⚙️</button>
+        <button type="button" onclick="clearChat()" title="Очистить переписку">🗑</button>
+        <button type="button" onclick="closeChat()" title="Закрыть">✕</button>
+      </div>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="ai-settings" id="aiSettings" hidden>
+      <input type="text" id="aiUrl" placeholder="Адрес API (OpenAI-совместимый), например https://api.openai.com/v1">
+      <input type="text" id="aiModel" placeholder="Модель, например gpt-4o-mini">
+      <input type="password" id="aiKey" placeholder="API-ключ">
+      <button type="button" onclick="saveAiSettings()" title="Сохранится только в вашем браузере">Сохранить</button>
+    </div>
+    <div class="chat-input-row">
+      <button type="button" class="photo-btn" id="chatMic" onclick="toggleDictation('chat')" title="Продиктовать вопрос голосом">🎤</button>
+      <input type="text" id="chatInput" placeholder="Спросите что угодно…" onkeydown="if(event.key==='Enter') sendChat()">
+      <button type="button" class="send-btn" onclick="sendChat()" title="Отправить">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- Окно рисования -->
+<div class="draw-modal" id="drawModal" hidden>
+  <div class="draw-box">
+    <div class="draw-head">
+      <div class="title">🎨 Рисование</div>
+      <div>
+        <button type="button" onclick="closeDraw()" title="Свернуть — рисунок сохранится">➖ Свернуть</button>
+        <button type="button" onclick="closeDraw()" title="Закрыть">✕</button>
+      </div>
+    </div>
+    <div class="draw-tools">
+      <button id="tool-pen" onclick="setTool('pen')" class="active" title="Кисть — свободное рисование">✏️</button>
+      <button id="tool-eraser" onclick="setTool('eraser')" title="Ластик — стирает до белого">🧽</button>
+      <button id="tool-line" onclick="setTool('line')" title="Прямая линия">📏</button>
+      <button id="tool-rect" onclick="setTool('rect')" title="Прямоугольник">▭</button>
+      <button id="tool-circle" onclick="setTool('circle')" title="Круг">⭕</button>
+      <button id="tool-triangle" onclick="setTool('triangle')" title="Треугольник">🔻</button>
+      <button id="tool-fill" onclick="setTool('fill')" title="Заливка — закрасить замкнутую область">🪣</button>
+      <input type="color" id="drawColor" value="#7b5cff" oninput="setColor(this.value)" title="Цвет кисти">
+      <div class="swatches">
+        <div class="swatch active" style="background:#7b5cff" onclick="pickSwatch(this,'#7b5cff')" title="Фиолетовый"></div>
+        <div class="swatch" style="background:#c6f135" onclick="pickSwatch(this,'#c6f135')" title="Лаймовый"></div>
+        <div class="swatch" style="background:#e05555" onclick="pickSwatch(this,'#e05555')" title="Красный"></div>
+        <div class="swatch" style="background:#f59e0b" onclick="pickSwatch(this,'#f59e0b')" title="Оранжевый"></div>
+        <div class="swatch" style="background:#10b981" onclick="pickSwatch(this,'#10b981')" title="Зелёный"></div>
+        <div class="swatch" style="background:#3b82f6" onclick="pickSwatch(this,'#3b82f6')" title="Синий"></div>
+        <div class="swatch" style="background:#ec4899" onclick="pickSwatch(this,'#ec4899')" title="Розовый"></div>
+        <div class="swatch" style="background:#141414" onclick="pickSwatch(this,'#141414')" title="Чёрный"></div>
+        <div class="swatch" style="background:#ffffff" onclick="pickSwatch(this,'#ffffff')" title="Белый"></div>
+      </div>
+      <label title="Толщина кисти">Толщина <input type="range" id="drawWidth" min="1" max="30" value="4"></label>
+      <label title="Заливать фигуры цветом или рисовать только контур"><input type="checkbox" id="fillShapes" checked> заливать фигуры</label>
+    </div>
+    <canvas id="drawCanvas" width="800" height="450"></canvas>
+    <div class="draw-actions">
+      <button onclick="undoDraw()" title="Отменить последнее действие (до 25 шагов)">↩️ Отменить</button>
+      <button onclick="clearDraw()" title="Очистить весь холст">🗑 Очистить</button>
+      <button onclick="closeDraw()" title="Свернуть — рисунок сохранится">Свернуть</button>
+      <button class="primary" onclick="useDrawing()" title="Вставить рисунок в заметку">✅ В заметку</button>
+    </div>
+  </div>
+</div>
+
+<!-- Черновик -->
+<div class="draw-modal" id="draftModal" hidden>
+  <div class="draw-box">
+    <div class="draw-head">
+      <div class="title">📝 Черновик</div>
+      <button type="button" onclick="closeDraft()" title="Закрыть">✕</button>
+    </div>
+    <textarea id="draftText" placeholder="Быстрые мысли и наброски… Всё сохраняется автоматически, даже если закрыть вкладку."></textarea>
+    <div class="draw-actions">
+      <button onclick="clearDraft()" title="Полностью очистить черновик">🗑 Очистить</button>
+      <button class="primary" onclick="closeDraft()" title="Закрыть — текст сохранён">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- Режим фокуса -->
+<div class="focus-overlay" id="focusOverlay" hidden>
+  <div class="focus-box">
+    <div class="draw-head">
+      <div class="title" id="focusTitle"></div>
+      <button type="button" onclick="closeFocus()" title="Закрыть (Esc)">✕ Закрыть</button>
+    </div>
+    <div class="focus-body" id="focusBody"></div>
+  </div>
+</div>
+
+<script>
+  let notes = JSON.parse(localStorage.getItem('notes') || '[]');
+  let editId = null;
+  let currentPhoto = null;    // фото отдельно
+  let currentDrawing = null;  // рисунок отдельно
+  let currentNoteColor = '';  // цвет карточки
+  let currentSection = 'Все'; // открытая вкладка
+  let spOn = true;            // проверка орфографии
+  let aiBusy = false;         // ИИ отвечает
+
+  /* ---------- Тема ---------- */
+  function applyTheme(t) {
+    document.body.dataset.theme = t;
+    document.getElementById('themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
+    localStorage.setItem('theme', t);
+    render();
+  }
+  function toggleTheme() {
+    applyTheme(document.body.dataset.theme === 'dark' ? 'light' : 'dark');
+  }
+  applyTheme(localStorage.getItem('theme') || 'dark');
+
+  /* ---------- Математический фон ---------- */
+  const FORMULAS = [
+    'E = mc²', 'a² + b² = c²', '∑ n=1..∞ 1/n² = π²/6', '∫ f(x) dx',
+    'x = (−b ± √(b² − 4ac)) / 2a', 'sin²x + cos²x = 1', 'e^{iπ} + 1 = 0',
+    'd/dx eˣ = eˣ', 'lim (1 + 1/n)ⁿ = e', 'A = πr²', 'V = 4/3 · πr³',
+    'logₐ(x·y) = logₐx + logₐy', 'P(A|B) = P(A∩B) / P(B)', 'F = ma', 'PV = nRT',
+    'λ = h/p', 'Δx·Δp ≥ ħ/2', '√2 ≈ 1,414', '1 + 1/2 + 1/4 + … = 2',
+    '(a+b)² = a² + 2ab + b²', '∇·E = ρ/ε₀', 'sin α / a = sin β / b',
+    'det(A) = ad − bc', 'f′(x) = lim Δf/Δx', 'C(n,k) = n! / (k!(n−k)!)'
+  ];
+
+  function buildFormulaBackground() {
+    const bg = document.getElementById('formulaBg');
+    const COUNT = 34;
+    let html = '';
+    for (let i = 0; i < COUNT; i++) {
+      const text = FORMULAS[i % FORMULAS.length];
+      const left = Math.random() * 96;
+      const top = Math.random() * 96;
+      const size = 14 + Math.random() * 30;
+      const rot = Math.round((Math.random() * 50 - 25));
+      const dur = 6 + Math.random() * 10;
+      const delay = -Math.random() * 10;
+      html += `<span style="left:${left.toFixed(1)}%;top:${top.toFixed(1)}%;
+        font-size:${size.toFixed(0)}px;--rot:${rot}deg;
+        animation-duration:${dur.toFixed(1)}s;animation-delay:${delay.toFixed(1)}s">${text}</span>`;
+    }
+    bg.innerHTML = html;
+  }
+  buildFormulaBackground();
+
+  /* ---------- Утилиты ---------- */
+  function escapeHtml(str) {
+    const d = document.createElement('div');
+    d.textContent = String(str || '');
+    return d.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function hexToRgb(h) {
+    h = h.replace('#', '');
+    return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) };
+  }
+  function mix(c1, c2, t) {
+    const a = hexToRgb(c1), b = hexToRgb(c2);
+    const r = Math.round(a.r + (b.r - a.r) * t);
+    const g = Math.round(a.g + (b.g - a.g) * t);
+    const bl = Math.round(a.b + (b.b - a.b) * t);
+    return `rgb(${r},${g},${bl})`;
+  }
+  function noteBg(color) {
+    const dark = document.body.dataset.theme === 'dark';
+    return `background:${mix(dark ? '#1b1830' : '#ffffff', color, dark ? 0.22 : 0.16)}`;
+  }
+  function fmtDate(iso) {
+    return new Date(iso).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  }
+
+  /* ---------- Санитизация: пропускаем только безопасное ---------- */
+  const KEEP = { B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', S: 's', STRIKE: 's', OL: 'ol', UL: 'ul', LI: 'li', BR: 'br' };
+
+  function sanitizeHtml(html) {
+    const div = document.createElement('div');
+    div.innerHTML = html;
+    const walk = node => {
+      [...node.children].forEach(child => {
+        walk(child);
+        const tag = child.tagName;
+        if (tag === 'FONT' && (child.getAttribute('style') || '').includes('background')) {
+          const span = document.createElement('span');
+          span.className = 'hl';
+          [...child.childNodes].forEach(c => span.appendChild(c));
+          child.replaceWith(span);
+        } else if (tag === 'DIV' && child.classList.contains('chk')) {
+          const repl = document.createElement('div');
+          repl.className = 'chk';
+          if (child.dataset.done) repl.dataset.done = child.dataset.done;
+          [...child.childNodes].forEach(c => repl.appendChild(c));
+          child.replaceWith(repl);
+        } else if (tag === 'SPAN' && (child.classList.contains('box') || child.classList.contains('chk-text'))) {
+          const repl = document.createElement('span');
+          repl.className = child.className;
+          [...child.childNodes].forEach(c => repl.appendChild(c));
+          child.replaceWith(repl);
+        } else if (KEEP[tag]) {
+          const repl = document.createElement(KEEP[tag]);
+          [...child.childNodes].forEach(c => repl.appendChild(c));
+          child.replaceWith(repl);
+        } else if (tag === 'DIV' || tag === 'P') {
+          [...child.attributes].forEach(a => child.removeAttribute(a.name));
+        } else {
+          const frag = document.createDocumentFragment();
+          while (child.firstChild) frag.appendChild(child.firstChild);
+          child.replaceWith(frag);
+        }
+      });
+    };
+    walk(div);
+    return div.innerHTML;
+  }
+
+  /* ---------- Вставка только текстом ---------- */
+  const editorText = document.getElementById('editorText');
+  editorText.addEventListener('paste', e => {
+    e.preventDefault();
+    document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+  });
+
+  /* ---------- Панель форматирования ---------- */
+  function toggleFmtPopup(e) {
+    e.stopPropagation();
+    const p = document.getElementById('fmtPopup');
+    p.hidden = !p.hidden;
+  }
+  function closeFmtPopup() {
+    document.getElementById('fmtPopup').hidden = true;
+  }
+  document.addEventListener('click', e => {
+    const p = document.getElementById('fmtPopup');
+    if (!p.hidden && !e.target.closest('#fmtPopup') && !e.target.closest('#fmtBtn')) {
+      p.hidden = true;
+    }
+  });
+
+  /* ---------- Форматирование ---------- */
+  function fmt(command) {
+    document.execCommand('styleWithCSS', false, false);
+    document.execCommand(command, false, null);
+    editorText.focus();
+  }
+  function highlight() {
+    document.execCommand('styleWithCSS', false, true);
+    document.execCommand('hiliteColor', false, 'var(--hl)');
+  }
+  function clearHighlight() {
+    document.execCommand('styleWithCSS', false, true);
+    document.execCommand('hiliteColor', false, 'transparent');
+  }
+
+  /* ---------- Чек-листы ---------- */
+  function insertChecklist() {
+    document.execCommand('insertHTML', false,
+      '<div class="chk"><span class="box"></span><span class="chk-text">Пункт списка</span></div><br>');
+    editorText.focus();
+  }
+  function toggleChk(chk) {
+    if (chk.dataset.done === '1') chk.removeAttribute('data-done');
+    else chk.dataset.done = '1';
+  }
+  editorText.addEventListener('click', e => {
+    const box = e.target.closest('.chk .box');
+    if (box) { toggleChk(box.closest('.chk')); e.preventDefault(); }
+  });
+  document.getElementById('notes').addEventListener('click', e => {
+    const box = e.target.closest('.chk .box');
+    if (!box) return;
+    const card = box.closest('.note');
+    const n = notes.find(x => x.id === +card.dataset.id);
+    if (!n) return;
+    const boxes = [...card.querySelectorAll('.chk .box')];
+    const idx = boxes.indexOf(box);
+    const tmp = document.createElement('div');
+    tmp.innerHTML = n.text;
+    const chk = tmp.querySelectorAll('.chk')[idx];
+    if (chk) {
+      toggleChk(chk);
+      n.text = tmp.innerHTML;
+      persist();
+    }
+  });
+
+  /* ---------- Мини-калькулятор ---------- */
+  function calcSelection() {
+    const sel = window.getSelection();
+    const expr = sel ? sel.toString().trim() : '';
+    if (!expr) { alert('Выделите выражение в тексте, например: 12*45+2'); return; }
+    if (!/^[\d+\-*/().,^\s]+$/.test(expr)) {
+      alert('Можно считать только числа и знаки + − * / ( ) ^');
+      return;
+    }
+    try {
+      const val = Function('"use strict";return(' + expr.replace(/,/g, '.').replace(/\^/g, '**') + ')')();
+      if (!isFinite(val)) throw new Error();
+      const out = Math.round(val * 1e6) / 1e6;
+      editorText.focus();
+      document.execCommand('insertText', false, expr + ' = ' + out);
+    } catch {
+      alert('Не получилось вычислить — проверьте выражение');
+    }
+  }
+
+  /* ---------- Проверка орфографии ---------- */
+  function toggleSpell() {
+    spOn = !spOn;
+    editorText.spellcheck = spOn;
+    document.getElementById('title').spellcheck = spOn;
+    document.getElementById('spellBtn').classList.toggle('active', spOn);
+  }
+
+  /* ---------- Счётчик символов ---------- */
+  editorText.addEventListener('input', () => {
+    const len = editorText.innerText.replace(/\n+$/, '').length;
+    document.getElementById('charCount').textContent = len ? len + ' символов' : '';
+  });
+
+  /* ---------- Цвет карточки ---------- */
+  function pickNoteColor(el, c) {
+    document.querySelectorAll('.nswatch').forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+    currentNoteColor = c;
+  }
+
+  /* ---------- Фото ---------- */
+  function pickPhoto(input) {
+    if (!input.files[0]) return;
+    const img = new Image();
+    const reader = new FileReader();
+    reader.onload = e => {
+      img.onload = () => {
+        const max = 900;
+        let { width, height } = img;
+        if (width > max) { height = height * max / width; width = max; }
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        currentPhoto = canvas.toDataURL('image/jpeg', 0.75);
+        document.getElementById('previewImg').src = currentPhoto;
+        document.getElementById('photoPreview').hidden = false;
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(input.files[0]);
+    input.value = '';
+  }
+  function removePhoto() {
+    currentPhoto = null;
+    document.getElementById('previewImg').src = '';
+    document.getElementById('photoPreview').hidden = true;
+  }
+
+  /* ================= ГОЛОСОВОЙ ВВОД ================= */
+  let recognition = null;
+  let dictating = false;
+  let dictTarget = null; // 'editor' | 'chat'
+
+  function toggleDictation(target) {
+    if (dictating) { if (recognition) recognition.stop(); return; }
+
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      alert('Голосовой ввод не поддерживается этим браузером. Работает в Chrome, Яндекс Браузере и Edge.');
+      return;
+    }
+
+    recognition = new SR();
+    recognition.lang = 'ru-RU';
+    recognition.interimResults = false;
+    recognition.continuous = true;
+    dictTarget = target;
+
+    recognition.onstart = () => {
+      dictating = true;
+      const btn = target === 'editor'
+        ? document.getElementById('micBtn')
+        : document.getElementById('chatMic');
+      btn.classList.add('mic-active');
+      btn.textContent = '🔴';
+    };
+
+    recognition.onresult = e => {
+      let text = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) text += e.results[i][0].transcript + ' ';
+      }
+      text = text.trim();
+      if (!text) return;
+      if (dictTarget === 'editor') {
+        editorText.focus();
+        document.execCommand('insertText', false, (editorText.textContent ? ' ' : '') + text);
+        const len = editorText.innerText.replace(/\n+$/, '').length;
+        document.getElementById('charCount').textContent = len ? len + ' символов' : '';
+      } else {
+        const inp = document.getElementById('chatInput');
+        inp.value = (inp.value ? inp.value + ' ' : '') + text;
+      }
+    };
+
+    recognition.onerror = e => {
+      if (e.error === 'not-allowed') {
+        alert('Дайте сайту доступ к микрофону — нажмите на значок в адресной строке и разрешите микрофон.');
+      } else if (e.error !== 'no-speech' && e.error !== 'aborted') {
+        alert('Не получилось распознать речь: ' + e.error);
+      }
+    };
+
+    recognition.onend = () => {
+      dictating = false;
+      document.querySelectorAll('#micBtn, #chatMic').forEach(b => {
+        b.classList.remove('mic-active');
+        b.textContent = '🎤';
+      });
+    };
+
+    try { recognition.start(); } catch { /* уже запущено */ }
+  }
+
+  /* ================= РИСОВАНИЕ ================= */
+  const canvas = document.getElementById('drawCanvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  let tool = 'pen';
+  let drawColor = '#7b5cff';
+  let drawing = false;
+  let startX = 0, startY = 0;
+  let snapshot = null;
+  let undoStack = [];
+  let drawStarted = false;
+
+  function openDraw() {
+    if (!drawStarted) clearDraw(false);
+    document.getElementById('drawModal').hidden = false;
+    document.getElementById('drawMinimized').hidden = true;
+  }
+
+  function openDrawWithCurrent() {
+    openDraw();
+    if (currentDrawing) {
+      drawStarted = true;
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(800 / img.width, 450 / img.height, 1);
+        const w = img.width * scale, h = img.height * scale;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, 800, 450);
+        ctx.drawImage(img, (800 - w) / 2, (450 - h) / 2, w, h);
+      };
+      img.src = currentDrawing;
+    }
+  }
+
+  function closeDraw() {
+    document.getElementById('drawModal').hidden = true;
+    if (drawStarted) {
+      document.getElementById('drawMinimized').hidden = false;
+    }
+  }
+
+  function setTool(t) {
+    tool = t;
+    document.querySelectorAll('.draw-tools button[id^="tool-"]')
+      .forEach(b => b.classList.toggle('active', b.id === 'tool-' + t));
+  }
+
+  function setColor(c) {
+    drawColor = c;
+    document.getElementById('drawColor').value = c;
+  }
+  function pickSwatch(el, c) {
+    document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+    setColor(c);
+  }
+
+  function pushUndo() {
+    undoStack.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    if (undoStack.length > 25) undoStack.shift();
+  }
+  function undoDraw() {
+    if (!undoStack.length) return;
+    ctx.putImageData(undoStack.pop(), 0, 0);
+  }
+  function clearDraw(saveUndo = true) {
+    if (saveUndo) pushUndo();
+    undoStack = [];
+    drawStarted = false;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+
+  function pos(e) {
+    const r = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - r.left) * canvas.width / r.width,
+      y: (e.clientY - r.top) * canvas.height / r.height
+    };
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId);
+    pushUndo();
+    const p = pos(e);
+    drawing = true;
+    drawStarted = true;
+    startX = p.x; startY = p.y;
+
+    if (tool === 'pen' || tool === 'eraser') {
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    } else if (tool === 'fill') {
+      floodFill(Math.round(p.x), Math.round(p.y), drawColor);
+      drawing = false;
+    } else {
+      snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    }
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (!drawing) return;
+    const p = pos(e);
+
+    if (tool === 'pen' || tool === 'eraser') {
+      ctx.lineTo(p.x, p.y);
+      ctx.strokeStyle = tool === 'eraser' ? '#ffffff' : drawColor;
+      ctx.lineWidth = +document.getElementById('drawWidth').value;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+    } else if (snapshot) {
+      ctx.putImageData(snapshot, 0, 0);
+      drawShape(p.x, p.y);
+    }
+  });
+
+  canvas.addEventListener('pointerup', () => {
+    drawing = false;
+    snapshot = null;
+  });
+
+  function drawShape(x, y) {
+    ctx.strokeStyle = drawColor;
+    ctx.fillStyle = drawColor;
+    ctx.lineWidth = +document.getElementById('drawWidth').value;
+    ctx.lineCap = 'round';
+    const filled = document.getElementById('fillShapes').checked;
+
+    ctx.beginPath();
+    if (tool === 'line') {
+      ctx.moveTo(startX, startY);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    } else if (tool === 'rect') {
+      ctx.rect(Math.min(startX, x), Math.min(startY, y), Math.abs(x - startX), Math.abs(y - startY));
+      filled ? ctx.fill() : ctx.stroke();
+    } else if (tool === 'circle') {
+      ctx.ellipse((startX + x) / 2, (startY + y) / 2, Math.abs(x - startX) / 2, Math.abs(y - startY) / 2, 0, 0, Math.PI * 2);
+      filled ? ctx.fill() : ctx.stroke();
+    } else if (tool === 'triangle') {
+      ctx.moveTo((startX + x) / 2, startY);
+      ctx.lineTo(x, y);
+      ctx.lineTo(startX, y);
+      ctx.closePath();
+      filled ? ctx.fill() : ctx.stroke();
+    }
+  }
+
+  /* Заливка (ведро) */
+  function floodFill(px, py, hex) {
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const data = img.data;
+    const W = canvas.width, H = canvas.height;
+    const idx = (x, y) => (y * W + x) * 4;
+
+    const sr = data[idx(px, py)], sg = data[idx(px, py) + 1], sb = data[idx(px, py) + 2];
+    const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    if (sr === r && sg === g && sb === b) return;
+
+    const match = (i) => Math.abs(data[i] - sr) < 32 && Math.abs(data[i + 1] - sg) < 32 && Math.abs(data[i + 2] - sb) < 32;
+    const stack = [[px, py]];
+    while (stack.length) {
+      let [x, y] = stack.pop();
+      while (x >= 0 && match(idx(x, y))) x--;
+      x++;
+      let up = false, down = false;
+      while (x < W && match(idx(x, y))) {
+        data[idx(x, y)] = r; data[idx(x, y) + 1] = g; data[idx(x, y) + 2] = b; data[idx(x, y) + 3] = 255;
+        if (y > 0) {
+          const m = match(idx(x, y - 1));
+          if (m && !up) { stack.push([x, y - 1]); up = true; }
+          else if (!m) up = false;
+        }
+        if (y < H - 1) {
+          const m = match(idx(x, y + 1));
+          if (m && !down) { stack.push([x, y + 1]); down = true; }
+          else if (!m) down = false;
+        }
+        x++;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  function useDrawing() {
+    currentDrawing = canvas.toDataURL('image/png');
+    document.getElementById('drawPreviewImg').src = currentDrawing;
+    document.getElementById('drawPreview').hidden = false;
+    drawStarted = false;
+    closeDraw();
+  }
+  function removeDrawing() {
+    currentDrawing = null;
+    document.getElementById('drawPreviewImg').src = '';
+    document.getElementById('drawPreview').hidden = true;
+    document.getElementById('drawMinimized').hidden = true;
+  }
+  document.getElementById('drawModal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeDraw();
+  });
+
+  /* ---------- Черновик ---------- */
+  function openDraft() {
+    document.getElementById('draftText').value = localStorage.getItem('draft') || '';
+    document.getElementById('draftModal').hidden = false;
+  }
+  function closeDraft() {
+    document.getElementById('draftModal').hidden = true;
+  }
+  function clearDraft() {
+    if (confirm('Очистить черновик?')) {
+      document.getElementById('draftText').value = '';
+      localStorage.setItem('draft', '');
+    }
+  }
+  document.getElementById('draftText').addEventListener('input', e => {
+    localStorage.setItem('draft', e.target.value);
+  });
+  document.getElementById('draftModal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeDraft();
+  });
+
+  /* ---------- Экспорт всех заметок ---------- */
+  function exportAll() {
+    const blob = new Blob([JSON.stringify(notes, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'notes-backup.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  /* ---------- Напоминания ---------- */
+  function checkReminders() {
+    const now = Date.now();
+    const due = notes.filter(n => n.reminder && !n.reminderDone && new Date(n.reminder).getTime() <= now);
+    const bar = document.getElementById('reminderBar');
+    if (!due.length) { bar.hidden = true; return; }
+    bar.hidden = false;
+    bar.innerHTML = due.slice(0, 3).map(n =>
+      `<span>🔔 <b>${escapeHtml(n.title)}</b> — напоминание</span>
+       <button onclick="dismissReminder(${n.id})">Готово</button>`).join('');
+  }
+  function dismissReminder(id) {
+    const n = notes.find(x => x.id === id);
+    if (n) { n.reminderDone = true; persist(); checkReminders(); render(); }
+  }
+  setInterval(checkReminders, 30000);
+  checkReminders();
+
+  /* ---------- Вкладки разделов ---------- */
+  function getSections() {
+    return ['Все', ...new Set(notes.map(n => n.section).filter(Boolean))];
+  }
+  function renderTabs() {
+    const box = document.getElementById('tabs');
+    box.innerHTML = getSections().map(s =>
+      `<button class="tab ${s === currentSection ? 'active' : ''}" onclick="setSection('${escapeHtml(s)}')">${escapeHtml(s)}</button>`
+    ).join('');
+  }
+  function setSection(s) {
+    currentSection = s;
+    render();
+  }
+  function fillSectionsDatalist() {
+    document.getElementById('sections').innerHTML =
+      getSections().filter(s => s !== 'Все').map(s => `<option value="${escapeHtml(s)}">`).join('');
+  }
+
+  /* ---------- Режим фокуса ---------- */
+  function focusNote(id) {
+    const n = notes.find(x => x.id === id);
+    if (!n) return;
+    document.getElementById('focusTitle').textContent = n.title || 'Без названия';
+    document.getElementById('focusBody').innerHTML = n.text || '';
+    document.getElementById('focusOverlay').hidden = false;
+  }
+  function closeFocus() {
+    document.getElementById('focusOverlay').hidden = true;
+  }
+
+  /* ---------- Печать заметки в PDF ---------- */
+  function printNote(id) {
+    const n = notes.find(x => x.id === id);
+    if (!n) return;
+    const w = window.open('', '_blank');
+    if (!w) { alert('Разрешите всплывающие окна для этого сайта'); return; }
+    w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${escapeHtml(n.title)}</title>
+      <style>
+        body { font-family: 'Segoe UI', sans-serif; padding: 40px; max-width: 700px; margin: 0 auto; color: #222; }
+        h1 { color: #6b47ff; }
+        img { max-width: 100%; border-radius: 8px; }
+        .chk { display: flex; gap: 8px; }
+        .chk[data-done="1"] .chk-text { text-decoration: line-through; color: #999; }
+        .foot { color: #999; font-size: 12px; margin-top: 30px; }
+      </style></head><body>
+      <h1>${escapeHtml(n.title) || 'Без названия'}</h1>
+      <div>${n.text || ''}</div>
+      <p class="foot">Хексли Колледж · ${escapeHtml(n.created ? fmtDate(n.created) : n.date || '')}</p>
+      </body></html>`);
+    w.document.close();
+    w.focus();
+    w.print();
+  }
+
+  /* ================= ИИ-ЧАТ ================= */
+  let chatHistory = JSON.parse(localStorage.getItem('chat') || '[]');
+  const CHAT_SYSTEM = 'Ты — дружелюбный помощник студента в приложении заметок «Хексли Колледж». Отвечай кратко, по делу и на русском языке. Помогай с учёбой: объясняй темы, проверяй задачи, подсказывай, как структурировать заметки.';
+
+  function openChat() {
+    document.getElementById('chatModal').hidden = false;
+    renderChat();
+    setTimeout(() => document.getElementById('chatInput').focus(), 50);
+  }
+  function closeChat() {
+    document.getElementById('chatModal').hidden = true;
+  }
+  function clearChat() {
+    if (confirm('Очистить переписку?')) {
+      chatHistory = [];
+      localStorage.setItem('chat', '[]');
+      renderChat();
+    }
+  }
+  function toggleAiSettings() {
+    const s = document.getElementById('aiSettings');
+    s.hidden = !s.hidden;
+    if (!s.hidden) {
+      document.getElementById('aiUrl').value = localStorage.getItem('aiUrl') || '';
+      document.getElementById('aiModel').value = localStorage.getItem('aiModel') || '';
+      document.getElementById('aiKey').value = localStorage.getItem('aiKey') || '';
+    }
+  }
+  function saveAiSettings() {
+    localStorage.setItem('aiUrl', document.getElementById('aiUrl').value.trim());
+    localStorage.setItem('aiModel', document.getElementById('aiModel').value.trim());
+    localStorage.setItem('aiKey', document.getElementById('aiKey').value.trim());
+    document.getElementById('aiSettings').hidden = true;
+  }
+
+  function renderChat() {
+    const box = document.getElementById('chatMessages');
+    box.innerHTML = chatHistory.length ? '' :
+      '<div class="chat-msg ai">Привет! Я ИИ-ассистент Хексли Колледжа 🤖 Спросите что-нибудь — например: «объясни теорему Пифагора простыми словами» или «составь план конспекта по молекулярной физике».</div>';
+    chatHistory.forEach(m => addMsgEl(m.role, m.content));
+    box.scrollTop = box.scrollHeight;
+  }
+  function addMsgEl(role, text) {
+    const box = document.getElementById('chatMessages');
+    const el = document.createElement('div');
+    el.className = 'chat-msg ' + (role === 'user' ? 'user' : 'ai');
+    el.textContent = text;
+    box.appendChild(el);
+    box.scrollTop = box.scrollHeight;
+    return el;
+  }
+
+  /* Запрос к ИИ: сначала пробуем свой ключ, иначе бесплатный режим */
+  async function askAI() {
+    const key = localStorage.getItem('aiKey');
+    const url = localStorage.getItem('aiUrl');
+
+    if (key && url) {
+      const res = await fetch(url.replace(/\/+$/, '') + '/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + key
+        },
+        body: JSON.stringify({
+          model: localStorage.getItem('aiModel') || 'gpt-4o-mini',
+          messages: [
+            { role: 'system', content: CHAT_SYSTEM },
+            ...chatHistory.slice(-20)
+          ]
+        })
+      });
+      if (!res.ok) throw new Error('api ' + res.status);
+      const data = await res.json();
+      const msg = data.choices && data.choices[0] && data.choices[0].message;
+      return msg ? msg.content : 'Пустой ответ от API.';
+    }
+
+    const prompt = CHAT_SYSTEM + '\n\n' +
+      chatHistory.slice(-10).map(m => (m.role === 'user' ? 'Вопрос: ' : 'Ответ: ') + m.content).join('\n') +
+      '\nОтвет:';
+    const res = await fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt) + '?model=openai');
+    if (!res.ok) throw new Error('free ' + res.status);
+    return await res.text();
+  }
+
+  async function sendChat() {
+    const input = document.getElementById('chatInput');
+    const q = input.value.trim();
+    if (!q || aiBusy) return;
+    input.value = '';
+
+    chatHistory.push({ role: 'user', content: q });
+    addMsgEl('user', q);
+
+    const typing = addMsgEl('ai', '…думаю');
+    typing.classList.add('typing');
+    aiBusy = true;
+
+    try {
+      const answer = await askAI();
+      chatHistory.push({ role: 'assistant', content: answer });
+      try { localStorage.setItem('chat', JSON.stringify(chatHistory)); } catch {}
+      typing.textContent = answer;
+      typing.classList.remove('typing');
+    } catch {
+      typing.textContent = 'Не удалось получить ответ. Бесплатный режим иногда недоступен — тогда задайте свой API-ключ через ⚙️ в шапке чата.';
+      typing.classList.remove('typing');
+      chatHistory.pop();
+    }
+    aiBusy = false;
+  }
+
+  document.getElementById('chatModal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeChat();
+  });
+
+  /* ---------- Сохранение ---------- */
+  function persist() {
+    try {
+      localStorage.setItem('notes', JSON.stringify(notes));
+    } catch {
+      alert('Память браузера заполнена. Удалите старые заметки или фотографии.');
+    }
+  }
+
+  function resetEditor() {
+    document.getElementById('title').value = '';
+    editorText.innerHTML = '';
+    removePhoto();
+    removeDrawing();
+    document.getElementById('drawMinimized').hidden = true;
+    document.getElementById('sectionInput').value = '';
+    document.getElementById('reminderInput').value = '';
+    document.querySelectorAll('.nswatch').forEach((s, i) => s.classList.toggle('active', i === 0));
+    currentNoteColor = '';
+    document.getElementById('charCount').textContent = '';
+  }
+
+  function save() {
+    const title = document.getElementById('title').value.trim();
+    const text = sanitizeHtml(editorText.innerHTML);
+    const section = document.getElementById('sectionInput').value.trim();
+    const reminder = document.getElementById('reminderInput').value || null;
+    if (!title && !editorText.innerText.trim()) return;
+
+    if (editId !== null) {
+      const n = notes.find(n => n.id === editId);
+      n.title = title; n.text = text;
+      n.photo = currentPhoto; n.drawing = currentDrawing;
+      n.color = currentNoteColor;
+      n.section = section || null;
+      if (n.reminder !== reminder) n.reminderDone = false;
+      n.reminder = reminder;
+      n.modified = new Date().toISOString();
+      editId = null;
+      document.getElementById('saveBtn').textContent = 'Добавить';
+    } else {
+      notes.unshift({
+        id: Date.now(),
+        title,
+        text,
+        photo: currentPhoto,
+        drawing: currentDrawing,
+        color: currentNoteColor,
+        section: section || null,
+        reminder,
+        reminderDone: false,
+        pinned: false,
+        created: new Date().toISOString(),
+        modified: new Date().toISOString()
+      });
+    }
+
+    resetEditor();
+    persist();
+    fillSectionsDatalist();
+    render();
+  }
+
+  function edit(id) {
+    const n = notes.find(n => n.id === id);
+    if (!n.created) n.created = new Date().toISOString();
+    document.getElementById('title').value = n.title;
+    editorText.innerHTML = n.text;
+    currentPhoto = n.photo || null;
+    currentDrawing = n.drawing || null;
+    if (currentPhoto) {
+      document.getElementById('previewImg').src = currentPhoto;
+      document.getElementById('photoPreview').hidden = false;
+    } else {
+      removePhoto();
+    }
+    if (currentDrawing) {
+      document.getElementById('drawPreviewImg').src = currentDrawing;
+      document.getElementById('drawPreview').hidden = false;
+      document.getElementById('drawMinimized').hidden = true;
+    } else {
+      removeDrawing();
+    }
+    document.getElementById('sectionInput').value = n.section || '';
+    document.getElementById('reminderInput').value = n.reminder || '';
+    currentNoteColor = n.color || '';
+    document.querySelectorAll('.nswatch').forEach(s => {
+      s.classList.toggle('active', (s.getAttribute('onclick') || '').includes(`'${currentNoteColor}'`));
+    });
+    document.getElementById('saveBtn').textContent = 'Сохранить';
+    editId = id;
+    document.getElementById('title').focus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function del(id) {
+    notes = notes.filter(n => n.id !== id);
+    persist();
+    fillSectionsDatalist();
+    render();
+    checkReminders();
+  }
+
+  /* ---------- Закрепление, копирование ---------- */
+  function pinNote(id) {
+    const n = notes.find(x => x.id === id);
+    n.pinned = !n.pinned;
+    persist();
+    render();
+  }
+  function duplicateNote(id) {
+    const idx = notes.findIndex(x => x.id === id);
+    const n = notes[idx];
+    const copy = JSON.parse(JSON.stringify(n));
+    copy.id = Date.now();
+    copy.title = (n.title || 'Без названия') + ' (копия)';
+    copy.pinned = false;
+    copy.created = new Date().toISOString();
+    copy.modified = copy.created;
+    notes.splice(idx, 0, copy);
+    persist();
+    fillSectionsDatalist();
+    render();
+  }
+
+  /* ---------- Поиск по тегам ---------- */
+  function searchFor(tag) {
+    document.getElementById('search').value = tag;
+    render();
+  }
+
+  /* ---------- Рендер ---------- */
+  function render() {
+    renderTabs();
+    const query = document.getElementById('search').value.toLowerCase();
+    const box = document.getElementById('notes');
+    let list = notes.filter(n =>
+      (currentSection === 'Все' || n.section === currentSection) &&
+      (n.title.toLowerCase().includes(query) || n.text.toLowerCase().includes(query))
+    );
+    list = list.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+    box.innerHTML = list.length ? '' : '<div class="empty">Пока пусто. Напишите первую заметку ✍️</div>';
+
+    list.forEach(n => {
+      const tags = [...new Set((n.text.match(/#[\wа-яё]+/gi) || []).map(t => t.toLowerCase()))];
+      const chips = tags.slice(0, 8).map(t =>
+        `<span class="chip" onclick="searchFor('${escapeHtml(t)}')" title="Искать все заметки с этим тегом">${escapeHtml(t)}</span>`).join('');
+      const media = (n.photo || n.drawing) ? `<div class="media-row">
+        ${n.photo ? `<img src="${n.photo}" alt="Фото" title="Фото из заметки">` : ''}
+        ${n.drawing ? `<img src="${n.drawing}" alt="Рисунок" title="Рисунок из заметки">` : ''}
+      </div>` : '';
+      const createdStr = n.created ? fmtDate(n.created) : (n.date || '');
+      const modifiedStr = n.modified && n.created && n.modified !== n.created ? ` · изм. ${fmtDate(n.modified)}` : '';
+      const reminderStr = n.reminder && !n.reminderDone
+        ? ` <span class="bell">🔔 ${fmtDate(n.reminder)}</span>` : '';
+      const sectionStr = n.section ? ` · ${escapeHtml(n.section)}` : '';
+
+      const div = document.createElement('div');
+      div.className = 'note';
+      div.dataset.id = n.id;
+      if (n.color) div.setAttribute('style', noteBg(n.color));
+      div.innerHTML = `
+        <h3>${n.pinned ? '📌 ' : ''}${escapeHtml(n.title) || 'Без названия'}</h3>
+        ${chips ? `<div class="chips">${chips}</div>` : ''}
+        <div class="body">${n.text || ''}${media}</div>
+        <div class="meta-line">${createdStr}${modifiedStr}${sectionStr}${reminderStr}</div>
+        <div class="actions">
+          <button class="${n.pinned ? 'pinned' : ''}" onclick="pinNote(${n.id})" title="${n.pinned ? 'Открепить — вернётся в общий порядок' : 'Закрепить — будет всегда сверху'}">📌</button>
+          <button onclick="duplicateNote(${n.id})" title="Создать копию заметки">⧉</button>
+          <button onclick="printNote(${n.id})" title="Сохранить заметку как PDF через печать">🖨</button>
+          <button onclick="focusNote(${n.id})" title="Открыть заметку на весь экран">⛶</button>
+          <button class="edit" onclick="edit(${n.id})" title="Редактировать заметку">Изменить</button>
+          <button class="delete" onclick="del(${n.id})" title="Удалить заметку">🗑</button>
+        </div>`;
+      box.appendChild(div);
+    });
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey && e.key === 'Enter') save();
+    if (e.key === 'Escape') {
+      closeDraw(); closeDraft(); closeFocus(); closeChat(); closeFmtPopup();
+    }
+  });
+  document.getElementById('search').addEventListener('input', render);
+  fillSectionsDatalist();
+  render();
+
+  /* ---------- Подсказки при наведении ---------- */
+  const tipBubble = document.createElement('div');
+  tipBubble.className = 'tip-bubble';
+  document.body.appendChild(tipBubble);
+  let tipTimer = null;
+
+  function showTip(el) {
+    const text = el.getAttribute('data-tip') || el.getAttribute('title');
+    if (!text) return;
+    tipBubble.textContent = text;
+    tipBubble.classList.add('show');
+    const r = el.getBoundingClientRect();
+    let x = r.left + r.width / 2 - tipBubble.offsetWidth / 2;
+    x = Math.max(8, Math.min(x, window.innerWidth - tipBubble.offsetWidth - 8));
+    tipBubble.style.left = x + 'px';
+    if (r.top > 70) {
+      tipBubble.style.top = (r.top - 6) + 'px';
+      tipBubble.style.transform = 'translateY(-100%)';
+    } else {
+      tipBubble.style.top = (r.bottom + 8) + 'px';
+      tipBubble.style.transform = 'translateY(0)';
+    }
+  }
+  function hideTip() {
+    tipBubble.classList.remove('show');
+    clearTimeout(tipTimer);
+  }
+
+  document.addEventListener('mouseover', e => {
+    const el = e.target.closest('button, label.photo-btn, .swatch, .nswatch, .chip, .tab, [title]');
+    if (!el) return;
+    hideTip();
+    tipTimer = setTimeout(() => showTip(el), 250);
+  });
+  document.addEventListener('mouseout', e => {
+    const el = e.target.closest('button, label.photo-btn, .swatch, .nswatch, .chip, .tab, [title]');
+    if (el) hideTip();
+  });
+  document.addEventListener('mousedown', hideTip);
+  window.addEventListener('scroll', hideTip, true);
+
+  /* ---------- Зимний снег ---------- */
+  const snowCanvas = document.getElementById('snowCanvas');
+  const snowCtx = snowCanvas.getContext('2d');
+  let flakes = [];
+
+  function snowResize() {
+    snowCanvas.width = window.innerWidth;
+    snowCanvas.height = window.innerHeight;
+    const target = Math.min(120, Math.floor(window.innerWidth / 12));
+    flakes = Array.from({ length: target }, () => ({
+      x: Math.random() * snowCanvas.width,
+      y: Math.random() * snowCanvas.height,
+      r: 1.2 + Math.random() * 2.8,      // размер снежинки
+      speed: 0.4 + Math.random() * 1.1,  // скорость падения
+      drift: Math.random() * 2 - 1,      // боковой снос
+      phase: Math.random() * Math.PI * 2
+    }));
+  }
+
+  function snowTick() {
+    snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+    const t = performance.now() / 1000;
+    snowCtx.fillStyle = 'rgba(235, 240, 255, 0.8)';
+    flakes.forEach(f => {
+      f.y += f.speed;
+      f.x += f.drift * 0.4 + Math.sin(t + f.phase) * 0.3;
+      if (f.y > snowCanvas.height + 5) { f.y = -5; f.x = Math.random() * snowCanvas.width; }
+      if (f.x > snowCanvas.width + 5) f.x = -5;
+      if (f.x < -5) f.x = snowCanvas.width + 5;
+      snowCtx.globalAlpha = 0.35 + f.r / 4;
+      snowCtx.beginPath();
+      snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      snowCtx.fill();
+    });
+    snowCtx.globalAlpha = 1;
+    requestAnimationFrame(snowTick);
+  }
+
+  window.addEventListener('resize', snowResize);
+  snowResize();
+  /* Уважаем настройку «меньше анимации»: снег отключается в CSS и не запускается здесь */
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    requestAnimationFrame(snowTick);
+  }
+</script>
+</body>
+</html>
