@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -44,11 +43,13 @@
     --formula-color: rgba(23, 20, 31, 0.10);
   }
 
+  /* Зимний фон: холодные сумерки вместо летних пятен */
   body {
     font-family: 'Manrope', 'Segoe UI', system-ui, sans-serif;
     background:
-      radial-gradient(900px 500px at 85% -10%, rgba(123, 92, 255, 0.25), transparent 60%),
-      radial-gradient(700px 400px at -10% 20%, rgba(198, 241, 53, 0.08), transparent 60%),
+      radial-gradient(900px 500px at 85% -10%, rgba(123, 92, 255, 0.18), transparent 60%),
+      radial-gradient(700px 400px at -10% 20%, rgba(120, 170, 255, 0.10), transparent 60%),
+      radial-gradient(500px 350px at 50% 110%, rgba(198, 241, 53, 0.05), transparent 60%),
       var(--bg);
     color: var(--text);
     min-height: 100vh;
@@ -81,20 +82,37 @@
     .formula-bg span { animation: none; }
   }
 
+  /* ---------- Зимний снег ---------- */
+  #snowCanvas {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  body[data-theme="light"] #snowCanvas { opacity: 0.85; }
+  @media (prefers-reduced-motion: reduce) {
+    #snowCanvas { display: none; }
+  }
+
   .container { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; }
 
+  /* Заголовок на своей строке, кнопки — отдельной линией ниже */
   header {
     display: flex;
     align-items: center;
     justify-content: center;
-    position: relative;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
   h1 {
     font-size: 38px;
     font-weight: 800;
     letter-spacing: -0.5px;
     text-align: center;
+  }
+  h1::after {
+    content: ' ❄️';
+    font-size: 0.75em;
+    vertical-align: middle;
   }
   h1 span {
     color: var(--accent-2);
@@ -105,6 +123,13 @@
   }
   body[data-theme="light"] h1 span {
     -webkit-text-fill-color: var(--accent);
+  }
+  .header-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
   }
   .side-btn {
     width: 44px; height: 44px;
@@ -117,8 +142,6 @@
     transition: border-color 0.2s, transform 0.15s;
   }
   .side-btn:hover { border-color: var(--accent); transform: translateY(-2px); }
-  .header-left { position: absolute; left: 0; }
-  .header-right { position: absolute; right: 0; display: flex; gap: 8px; }
   .tagline {
     text-align: center;
     color: var(--muted);
@@ -204,6 +227,7 @@
     padding: 22px;
     margin-bottom: 30px;
     box-shadow: var(--shadow);
+    position: relative;
   }
   .editor input[type="text"] {
     width: 100%;
@@ -237,6 +261,7 @@
     gap: 8px;
     margin-bottom: 10px;
     flex-wrap: wrap;
+    position: relative;
   }
   .toolbar button, .photo-btn {
     padding: 8px 14px;
@@ -264,7 +289,46 @@
     border-color: var(--accent);
     color: var(--accent);
   }
-  .toolbar button s { text-decoration: line-through; }
+
+  /* Раскрывающаяся панель форматирования */
+  .fmt-popup {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 45;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    max-width: 300px;
+  }
+  .fmt-popup button {
+    padding: 8px 13px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-soft);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    min-width: 38px;
+    transition: all 0.15s;
+  }
+  .fmt-popup button:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .fmt-popup button.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .fmt-popup button s { text-decoration: line-through; }
 
   /* Запись голоса — пульсирующая кнопка */
   .mic-active {
@@ -426,6 +490,7 @@
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
     max-height: 92vh;
     overflow-y: auto;
+    position: relative;
   }
   .draw-head {
     display: flex;
@@ -682,6 +747,7 @@
     display: flex;
     flex-direction: column;
     transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    position: relative;
   }
   .note:hover {
     transform: translateY(-4px);
@@ -740,6 +806,17 @@
   .note .actions .delete:hover { background: rgba(220, 60, 60, 0.18); color: #ff7a7a; }
 
   .empty { grid-column: 1/-1; text-align: center; color: var(--muted); padding: 40px 0; }
+  .empty::after { content: ' ❄️'; }
+
+  /* ---------- Зимний иней на карточках и окнах ---------- */
+  .note::before, .editor::before, .draw-box::before {
+    content: '';
+    position: absolute;
+    left: 12px; right: 12px; top: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, rgba(190, 220, 255, 0.35), transparent);
+  }
 
   /* ---------- Всплывающие подсказки ---------- */
   .tip-bubble {
@@ -769,6 +846,20 @@
     border-color: #4a3f78;
     color: #fff;
   }
+
+  /* ---------- Адаптация под телефон ---------- */
+  @media (max-width: 600px) {
+    body { padding: 20px 12px 40px; }
+    h1 { font-size: 27px; }
+    .side-btn { width: 40px; height: 40px; font-size: 16px; }
+    .editor { padding: 16px; }
+    .editor input[type="text"] { font-size: 17px; }
+    .meta-row input[type="datetime-local"] { max-width: 190px; }
+    .chat-messages { height: 300px; }
+    .draw-box { padding: 12px; }
+    .note { padding: 14px; }
+    .fmt-popup { left: 0; right: auto; max-width: calc(100vw - 60px); }
+  }
 </style>
 </head>
 <body data-theme="dark">
@@ -779,39 +870,47 @@
 <!-- Слой с формулами на фоне -->
 <div class="formula-bg" id="formulaBg" aria-hidden="true"></div>
 
+<!-- Зимний снег -->
+<canvas id="snowCanvas"></canvas>
+
 <div class="container">
 
   <header>
-    <button class="side-btn header-left" onclick="openDraft()" title="Черновик — быстрые мысли без сохранения в заметки">📝</button>
     <h1>Хексли <span>Колледж</span></h1>
-    <div class="header-right">
-      <button class="side-btn" onclick="openChat()" title="ИИ-ассистент — спросить что угодно">🤖</button>
-      <button class="side-btn" onclick="exportAll()" title="Скачать все заметки — резервная копия">⬇️</button>
-      <button class="side-btn" id="themeBtn" onclick="toggleTheme()" title="Сменить тему">🌙</button>
-    </div>
   </header>
-  <p class="tagline">Личные заметки студентов</p>
+  <div class="header-row">
+    <button class="side-btn" onclick="openDraft()" title="Черновик — быстрые мысли без сохранения в заметки">📝</button>
+    <button class="side-btn" onclick="openChat()" title="ИИ-ассистент — спросить что угодно">🤖</button>
+    <button class="side-btn" onclick="exportAll()" title="Скачать все заметки — резервная копия">⬇️</button>
+    <button class="side-btn" id="themeBtn" onclick="toggleTheme()" title="Сменить тему">🌙</button>
+  </div>
+  <p class="tagline">Личные заметки студентов ❄️ зимняя сессия близко</p>
 
   <div class="tabs" id="tabs"></div>
   <input class="search" id="search" placeholder="Поиск по заметкам… (можно #тег)">
 
   <div class="editor">
-    <input type="text" id="title" placeholder="Заголовок">
+    <input type="text" id="title" placeholder="Заголовок ☃️">
     <div class="toolbar">
-      <button type="button" onmousedown="event.preventDefault()" onclick="fmt('bold')" title="Жирный"><b>Ж</b></button>
-      <button type="button" onmousedown="event.preventDefault()" onclick="fmt('italic')" title="Курсив"><i>К</i></button>
-      <button type="button" onmousedown="event.preventDefault()" onclick="fmt('underline')" title="Подчёркнутый"><u>Ч</u></button>
-      <button type="button" onmousedown="event.preventDefault()" onclick="fmt('strikeThrough')" title="Зачёркнутый"><s>З</s></button>
-      <button type="button" onmousedown="event.preventDefault()" onclick="fmt('insertOrderedList')" title="Нумерованный список">1.</button>
-      <button type="button" onmousedown="event.preventDefault()" onclick="fmt('insertUnorderedList')" title="Список с точками">•</button>
-      <button type="button" onmousedown="event.preventDefault()" onclick="insertChecklist()" title="Вставить чек-лист — пункты с галочками">☑</button>
-      <button type="button" onmousedown="event.preventDefault()" onclick="calcSelection()" title="Посчитать выделенное выражение, например 12*45+2">🧮</button>
-      <button type="button" onmousedown="event.preventDefault()" onclick="highlight()" title="Выделить как маркером">🖍</button>
-      <button type="button" onmousedown="event.preventDefault()" onclick="clearHighlight()" title="Убрать выделение маркером">Снять</button>
-      <button type="button" id="spellBtn" class="active" onmousedown="event.preventDefault()" onclick="toggleSpell()" title="Проверка орфографии вкл/выкл">abc</button>
+      <button type="button" id="fmtBtn" onclick="toggleFmtPopup(event)" title="Форматирование текста — жирный, курсив, списки, маркер и другое">Аа</button>
       <button type="button" id="micBtn" onmousedown="event.preventDefault()" onclick="toggleDictation('editor')" title="Ввести текст голосом — диктуйте, текст появится в заметке">🎤</button>
       <label class="photo-btn" title="Прикрепить фото">📷<input type="file" id="photoInput" accept="image/*" hidden onchange="pickPhoto(this)"></label>
       <button type="button" class="photo-btn" onclick="openDraw()" title="Нарисовать рисунок для заметки">🎨</button>
+
+      <!-- Панель форматирования -->
+      <div class="fmt-popup" id="fmtPopup" hidden>
+        <button type="button" onmousedown="event.preventDefault()" onclick="fmt('bold'); closeFmtPopup()" title="Жирный"><b>Ж</b></button>
+        <button type="button" onmousedown="event.preventDefault()" onclick="fmt('italic'); closeFmtPopup()" title="Курсив"><i>К</i></button>
+        <button type="button" onmousedown="event.preventDefault()" onclick="fmt('underline'); closeFmtPopup()" title="Подчёркнутый"><u>Ч</u></button>
+        <button type="button" onmousedown="event.preventDefault()" onclick="fmt('strikeThrough'); closeFmtPopup()" title="Зачёркнутый"><s>З</s></button>
+        <button type="button" onmousedown="event.preventDefault()" onclick="fmt('insertOrderedList'); closeFmtPopup()" title="Нумерованный список">1.</button>
+        <button type="button" onmousedown="event.preventDefault()" onclick="fmt('insertUnorderedList'); closeFmtPopup()" title="Список с точками">•</button>
+        <button type="button" onmousedown="event.preventDefault()" onclick="insertChecklist(); closeFmtPopup()" title="Вставить чек-лист — пункты с галочками">☑</button>
+        <button type="button" onmousedown="event.preventDefault()" onclick="calcSelection(); closeFmtPopup()" title="Посчитать выделенное выражение, например 12*45+2">🧮</button>
+        <button type="button" onmousedown="event.preventDefault()" onclick="highlight(); closeFmtPopup()" title="Выделить как маркером">🖍</button>
+        <button type="button" onmousedown="event.preventDefault()" onclick="clearHighlight(); closeFmtPopup()" title="Убрать выделение маркером">Снять</button>
+        <button type="button" id="spellBtn" class="active" onmousedown="event.preventDefault()" onclick="toggleSpell()" title="Проверка орфографии вкл/выкл">abc</button>
+      </div>
     </div>
     <div class="meta-row">
       <input type="text" id="sectionInput" list="sections" placeholder="Раздел" title="Раздел заметки — появится вкладкой сверху">
@@ -1073,6 +1172,22 @@
     document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
   });
 
+  /* ---------- Панель форматирования ---------- */
+  function toggleFmtPopup(e) {
+    e.stopPropagation();
+    const p = document.getElementById('fmtPopup');
+    p.hidden = !p.hidden;
+  }
+  function closeFmtPopup() {
+    document.getElementById('fmtPopup').hidden = true;
+  }
+  document.addEventListener('click', e => {
+    const p = document.getElementById('fmtPopup');
+    if (!p.hidden && !e.target.closest('#fmtPopup') && !e.target.closest('#fmtBtn')) {
+      p.hidden = true;
+    }
+  });
+
   /* ---------- Форматирование ---------- */
   function fmt(command) {
     document.execCommand('styleWithCSS', false, false);
@@ -1133,6 +1248,7 @@
       const val = Function('"use strict";return(' + expr.replace(/,/g, '.').replace(/\^/g, '**') + ')')();
       if (!isFinite(val)) throw new Error();
       const out = Math.round(val * 1e6) / 1e6;
+      editorText.focus();
       document.execCommand('insertText', false, expr + ' = ' + out);
     } catch {
       alert('Не получилось вычислить — проверьте выражение');
@@ -1205,7 +1321,7 @@
     recognition = new SR();
     recognition.lang = 'ru-RU';
     recognition.interimResults = false;
-    recognition.continuous = true; // диктовать можно долго
+    recognition.continuous = true;
     dictTarget = target;
 
     recognition.onstart = () => {
@@ -1271,7 +1387,6 @@
     document.getElementById('drawMinimized').hidden = true;
   }
 
-  /* Открыть окно рисования с уже загруженным рисунком — для дорисовки */
   function openDrawWithCurrent() {
     openDraw();
     if (currentDrawing) {
@@ -1638,7 +1753,6 @@
       return msg ? msg.content : 'Пустой ответ от API.';
     }
 
-    /* Бесплатный режим без ключа — открытый сервис Pollinations */
     const prompt = CHAT_SYSTEM + '\n\n' +
       chatHistory.slice(-10).map(m => (m.role === 'user' ? 'Вопрос: ' : 'Ответ: ') + m.content).join('\n') +
       '\nОтвет:';
@@ -1669,7 +1783,7 @@
     } catch {
       typing.textContent = 'Не удалось получить ответ. Бесплатный режим иногда недоступен — тогда задайте свой API-ключ через ⚙️ в шапке чата.';
       typing.classList.remove('typing');
-      chatHistory.pop(); // не сохраняем неудавшийся вопрос в контекст
+      chatHistory.pop();
     }
     aiBusy = false;
   }
@@ -1860,7 +1974,7 @@
   document.addEventListener('keydown', e => {
     if (e.ctrlKey && e.key === 'Enter') save();
     if (e.key === 'Escape') {
-      closeDraw(); closeDraft(); closeFocus(); closeChat();
+      closeDraw(); closeDraft(); closeFocus(); closeChat(); closeFmtPopup();
     }
   });
   document.getElementById('search').addEventListener('input', render);
@@ -1907,6 +2021,51 @@
   });
   document.addEventListener('mousedown', hideTip);
   window.addEventListener('scroll', hideTip, true);
+
+  /* ---------- Зимний снег ---------- */
+  const snowCanvas = document.getElementById('snowCanvas');
+  const snowCtx = snowCanvas.getContext('2d');
+  let flakes = [];
+
+  function snowResize() {
+    snowCanvas.width = window.innerWidth;
+    snowCanvas.height = window.innerHeight;
+    const target = Math.min(120, Math.floor(window.innerWidth / 12));
+    flakes = Array.from({ length: target }, () => ({
+      x: Math.random() * snowCanvas.width,
+      y: Math.random() * snowCanvas.height,
+      r: 1.2 + Math.random() * 2.8,      // размер снежинки
+      speed: 0.4 + Math.random() * 1.1,  // скорость падения
+      drift: Math.random() * 2 - 1,      // боковой снос
+      phase: Math.random() * Math.PI * 2
+    }));
+  }
+
+  function snowTick() {
+    snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+    const t = performance.now() / 1000;
+    snowCtx.fillStyle = 'rgba(235, 240, 255, 0.8)';
+    flakes.forEach(f => {
+      f.y += f.speed;
+      f.x += f.drift * 0.4 + Math.sin(t + f.phase) * 0.3;
+      if (f.y > snowCanvas.height + 5) { f.y = -5; f.x = Math.random() * snowCanvas.width; }
+      if (f.x > snowCanvas.width + 5) f.x = -5;
+      if (f.x < -5) f.x = snowCanvas.width + 5;
+      snowCtx.globalAlpha = 0.35 + f.r / 4;
+      snowCtx.beginPath();
+      snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      snowCtx.fill();
+    });
+    snowCtx.globalAlpha = 1;
+    requestAnimationFrame(snowTick);
+  }
+
+  window.addEventListener('resize', snowResize);
+  snowResize();
+  /* Уважаем настройку «меньше анимации»: снег отключается в CSS и не запускается здесь */
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    requestAnimationFrame(snowTick);
+  }
 </script>
 </body>
 </html>
