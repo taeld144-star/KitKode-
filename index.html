@@ -713,7 +713,7 @@
     <button class="side-btn" id="themeBtn" onclick="toggleTheme()" title="Сменить тему">🌙</button>
     <input type="file" id="importInput" accept=".json,application/json" hidden onchange="importAll(this)">
   </div>
-  <p class="tagline">Личные заметки студентов ❄️ зимняя сессия близко</p>
+  <p class="tagline">Личные заметки студентов</p>
   <div class="progress-track" id="progressTrack" hidden><div class="progress-fill" id="progressFill"></div></div>
   <div class="progress-label" id="progressLabel"></div>
 
@@ -1647,7 +1647,7 @@
       .filter(p => p.length >= 2)
       .map(p => ({ q: p[0].trim(), a: p.slice(1).join(' — ').trim() }));
     if (!fcDeck.length) {
-      alert('В заметке нет карточек.');
+      alert('В заметке нет карточек. Пишите пары строками: «вопрос — ответ» через длинное тире, по одной на строку.');
       return;
     }
     document.getElementById('fcTitle').textContent = n.title || 'Без названия';
@@ -2006,7 +2006,7 @@
 
     const box = document.getElementById('notes');
     document.getElementById('notesWrap').style.display = '';
-    box.innerHTML = list.length ? '' : '<div class="empty">Пока пусто. Напишите первую заметку ✍️</div>';
+    box.innerHTML = list.length ? '' : '<div class="empty">Заметка пуста, напиши что-нибудь!</div>';
 
     list.forEach(n => {
       const tags = [...new Set((n.text.match(/#[\wа-яё]+/gi) || []).map(t => t.toLowerCase()))];
