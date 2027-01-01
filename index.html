@@ -1647,7 +1647,7 @@
       .filter(p => p.length >= 2)
       .map(p => ({ q: p[0].trim(), a: p.slice(1).join(' — ').trim() }));
     if (!fcDeck.length) {
-      alert('В заметке нет карточек. Пишите пары строками: «вопрос — ответ» через длинное тире, по одной на строку.');
+      alert('В заметке нет карточек.');
       return;
     }
     document.getElementById('fcTitle').textContent = n.title || 'Без названия';
