@@ -6,6 +6,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23181425'/%3E%3Ctext x='32' y='46' font-family='Arial, sans-serif' font-size='42' font-weight='bold' text-anchor='middle' fill='%23a78bfa'%3EX%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0f0d17">
 <title>Хексли Колледж — заметки</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -22,7 +23,6 @@
     --accent: #7b5cff;
     --accent-2: #c6f135;
     --accent-soft: rgba(123, 92, 255, 0.18);
-    --hl: rgba(123, 92, 255, 0.35);
     --shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
     --formula-color: rgba(198, 241, 53, 0.07);
     --radius: 18px;
@@ -38,18 +38,15 @@
     --accent: #6b47ff;
     --accent-2: #5f9c00;
     --accent-soft: rgba(107, 71, 255, 0.10);
-    --hl: rgba(107, 71, 255, 0.22);
     --shadow: 0 4px 16px rgba(30, 15, 70, 0.10);
     --formula-color: rgba(23, 20, 31, 0.10);
   }
 
-  /* Зимний фон: холодные сумерки вместо летних пятен */
   body {
     font-family: 'Manrope', 'Segoe UI', system-ui, sans-serif;
     background:
       radial-gradient(900px 500px at 85% -10%, rgba(123, 92, 255, 0.18), transparent 60%),
       radial-gradient(700px 400px at -10% 20%, rgba(120, 170, 255, 0.10), transparent 60%),
-      radial-gradient(500px 350px at 50% 110%, rgba(198, 241, 53, 0.05), transparent 60%),
       var(--bg);
     color: var(--text);
     min-height: 100vh;
@@ -57,21 +54,15 @@
     transition: background 0.3s, color 0.3s;
   }
 
-  /* ---------- Математический фон ---------- */
   .formula-bg {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-    pointer-events: none;
-    user-select: none;
+    position: fixed; inset: 0; z-index: 0;
+    overflow: hidden; pointer-events: none; user-select: none;
   }
   .formula-bg span {
     position: absolute;
     font-family: 'Cambria Math', 'Times New Roman', serif;
     color: var(--formula-color);
-    white-space: nowrap;
-    line-height: 1;
+    white-space: nowrap; line-height: 1;
     animation: drift ease-in-out infinite alternate;
   }
   @keyframes drift {
@@ -82,13 +73,7 @@
     .formula-bg span { animation: none; }
   }
 
-  /* ---------- Зимний снег ---------- */
-  #snowCanvas {
-    position: fixed;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-  }
+  #snowCanvas { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
   body[data-theme="light"] #snowCanvas { opacity: 0.85; }
   @media (prefers-reduced-motion: reduce) {
     #snowCanvas { display: none; }
@@ -96,41 +81,15 @@
 
   .container { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; }
 
-  /* Заголовок на своей строке, кнопки — отдельной линией ниже */
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 10px;
-  }
-  h1 {
-    font-size: 38px;
-    font-weight: 800;
-    letter-spacing: -0.5px;
-    text-align: center;
-  }
-  h1::after {
-    content: ' ❄️';
-    font-size: 0.75em;
-    vertical-align: middle;
-  }
+  header { display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+  h1 { font-size: 38px; font-weight: 800; letter-spacing: -0.5px; text-align: center; }
+  h1::after { content: ' ❄️'; font-size: 0.75em; vertical-align: middle; }
   h1 span {
-    color: var(--accent-2);
     background: linear-gradient(90deg, var(--accent), #b38bff);
-    -webkit-background-clip: text;
-    background-clip: text;
+    -webkit-background-clip: text; background-clip: text;
     -webkit-text-fill-color: transparent;
   }
-  body[data-theme="light"] h1 span {
-    -webkit-text-fill-color: var(--accent);
-  }
-  .header-row {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    margin-bottom: 14px;
-    flex-wrap: wrap;
-  }
+  .header-row { display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
   .side-btn {
     width: 44px; height: 44px;
     border-radius: 14px;
@@ -142,83 +101,60 @@
     transition: border-color 0.2s, transform 0.15s;
   }
   .side-btn:hover { border-color: var(--accent); transform: translateY(-2px); }
-  .tagline {
-    text-align: center;
-    color: var(--muted);
-    font-size: 14px;
-    margin-bottom: 20px;
-  }
+  .tagline { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 14px; }
 
-  /* ---------- Плашка напоминаний ---------- */
+  .progress-track {
+    max-width: 420px; height: 8px;
+    margin: 0 auto 4px;
+    border-radius: 999px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; width: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width 0.4s ease;
+  }
+  .progress-label { text-align: center; font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+
   .reminder-bar {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    z-index: 60;
-    display: flex;
-    gap: 18px;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
+    position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+    display: flex; gap: 18px; align-items: center; justify-content: center; flex-wrap: wrap;
     padding: 8px 16px;
     background: linear-gradient(90deg, var(--accent), #9a6bff);
-    color: #fff;
-    font-size: 14px;
+    color: #fff; font-size: 14px;
     box-shadow: 0 4px 20px rgba(123, 92, 255, 0.5);
   }
   .reminder-bar button {
-    border: none;
-    background: rgba(255,255,255,0.25);
-    color: #fff;
-    border-radius: 999px;
-    padding: 4px 14px;
-    cursor: pointer;
-    font-family: inherit;
-    font-size: 13px;
+    border: none; background: rgba(255,255,255,0.25); color: #fff;
+    border-radius: 999px; padding: 4px 14px; cursor: pointer;
+    font-family: inherit; font-size: 13px;
   }
   .reminder-bar button:hover { background: rgba(255,255,255,0.4); }
 
-  /* ---------- Вкладки разделов ---------- */
-  .tabs {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 16px;
-  }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
   .tab {
     padding: 8px 18px;
     border: 1px solid var(--border);
     border-radius: 999px;
     background: var(--card);
     color: var(--text);
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    font-family: inherit;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
     transition: all 0.2s;
   }
-  .tab.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
-  }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
   .tab:hover:not(.active) { border-color: var(--accent); }
 
   .search {
-    width: 100%;
-    padding: 14px 18px;
-    margin-bottom: 20px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    font-size: 16px;
-    background: var(--card);
-    color: var(--text);
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%; padding: 14px 18px; margin-bottom: 20px;
+    border: 1px solid var(--border); border-radius: 999px;
+    font-size: 16px; background: var(--card); color: var(--text);
+    outline: none; transition: border-color 0.2s, box-shadow 0.2s;
   }
-  .search:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 4px var(--accent-soft);
-  }
+  .search:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
 
   .editor {
     background: var(--card);
@@ -230,107 +166,81 @@
     position: relative;
   }
   .editor input[type="text"] {
-    width: 100%;
-    border: none;
-    outline: none;
-    font-family: inherit;
-    background: transparent;
-    color: var(--text);
-    font-size: 19px;
-    font-weight: 800;
-    margin-bottom: 12px;
+    width: 100%; border: none; outline: none; font-family: inherit;
+    background: transparent; color: var(--text);
+    font-size: 19px; font-weight: 800; margin-bottom: 12px;
   }
   .editor-text {
-    min-height: 90px;
-    max-height: 320px;
-    overflow-y: auto;
-    font-size: 15px;
-    line-height: 1.6;
-    outline: none;
+    min-height: 90px; max-height: 320px; overflow-y: auto;
+    font-size: 15px; line-height: 1.6; outline: none;
   }
   .editor-text:empty::before {
     content: attr(data-placeholder);
-    color: var(--muted);
-    pointer-events: none;
+    color: var(--muted); pointer-events: none;
   }
-  .editor-text ::selection, .editor-text::selection { background: var(--hl); }
+  .editor-text ::selection, .editor-text::selection { background: var(--accent-soft); }
   .editor-text ol, .note .body ol { margin: 6px 0; padding-left: 26px; }
 
-  .toolbar {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 10px;
-    flex-wrap: wrap;
-    position: relative;
+  .editor-text table, .note .body table, .focus-body table {
+    border-collapse: collapse; margin: 8px 0; max-width: 100%;
   }
+  .editor-text td, .editor-text th,
+  .note .body td, .note .body th,
+  .focus-body td, .focus-body th {
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    font-size: 14px;
+    min-width: 40px;
+  }
+
+  .toolbar { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; position: relative; }
   .toolbar button, .photo-btn {
     padding: 8px 14px;
     border: 1px solid var(--border);
     border-radius: 999px;
     background: transparent;
     color: var(--text);
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 14px; font-weight: 600;
     cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+    display: inline-flex; align-items: center; gap: 6px;
     font-family: inherit;
-    min-width: 38px;
-    justify-content: center;
+    min-width: 38px; justify-content: center;
     transition: all 0.2s;
   }
   .toolbar button:hover, .photo-btn:hover {
-    background: var(--accent-soft);
-    border-color: var(--accent);
+    background: var(--accent-soft); border-color: var(--accent);
   }
-  .toolbar button.active {
-    background: var(--accent-soft);
-    border-color: var(--accent);
-    color: var(--accent);
-  }
+  .toolbar button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
-  /* Раскрывающаяся панель форматирования */
   .fmt-popup {
     position: absolute;
-    top: calc(100% + 6px);
-    left: 0;
+    top: calc(100% + 6px); left: 0;
     z-index: 45;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+    display: flex; flex-wrap: wrap; gap: 6px;
     padding: 10px;
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 14px;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
-    max-width: 300px;
+    max-width: 340px;
   }
   .fmt-popup button {
-    padding: 8px 13px;
+    padding: 8px 12px;
     border: 1px solid var(--border);
     border-radius: 10px;
     background: var(--bg-soft);
     color: var(--text);
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    font-family: inherit;
-    min-width: 38px;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+    min-width: 36px;
     transition: all 0.15s;
   }
-  .fmt-popup button:hover {
-    background: var(--accent-soft);
-    border-color: var(--accent);
-  }
-  .fmt-popup button.active {
-    background: var(--accent-soft);
-    border-color: var(--accent);
-    color: var(--accent);
-  }
+  .fmt-popup button:hover { background: var(--accent-soft); border-color: var(--accent); }
+  .fmt-popup button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
   .fmt-popup button s { text-decoration: line-through; }
+  .fmt-popup .sym { min-width: 34px; padding: 8px 6px; }
+  .fmt-popup .sep { width: 100%; font-size: 11px; color: var(--muted); padding: 2px 0 0; }
 
-  /* Запись голоса — пульсирующая кнопка */
   .mic-active {
     animation: micPulse 1.2s ease-in-out infinite;
     border-color: var(--accent-2) !important;
@@ -341,24 +251,15 @@
     50%      { box-shadow: 0 0 0 8px rgba(198, 241, 53, 0); }
   }
 
-  /* Строка метаданных: раздел, напоминание, цвет карточки */
-  .meta-row {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
-  }
+  .meta-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
   .meta-row input[type="text"], .meta-row input[type="datetime-local"] {
     padding: 7px 14px;
     border: 1px solid var(--border);
     border-radius: 999px;
     background: var(--bg-soft);
     color: var(--text);
-    font-size: 13px;
-    font-family: inherit;
-    outline: none;
-    width: auto;
+    font-size: 13px; font-family: inherit;
+    outline: none; width: auto;
   }
   .meta-row input:focus { border-color: var(--accent); }
   .note-colors { display: flex; gap: 6px; align-items: center; }
@@ -371,17 +272,9 @@
   }
   .nswatch.active { border-color: var(--text); transform: scale(1.15); }
 
-  /* Чек-листы */
-  .chk {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    padding: 3px 0;
-    cursor: pointer;
-  }
+  .chk { display: flex; align-items: flex-start; gap: 8px; padding: 3px 0; cursor: pointer; }
   .chk .box {
-    width: 17px; height: 17px;
-    min-width: 17px;
+    width: 17px; height: 17px; min-width: 17px;
     border: 2px solid var(--accent);
     border-radius: 6px;
     margin-top: 3px;
@@ -389,150 +282,88 @@
   }
   .chk[data-done="1"] .box::after {
     content: '✓';
-    position: absolute;
-    top: -4px; left: 1px;
+    position: absolute; top: -4px; left: 1px;
     color: var(--accent-2);
-    font-size: 14px;
-    font-weight: bold;
+    font-size: 14px; font-weight: bold;
   }
   .chk[data-done="1"] .chk-text { text-decoration: line-through; opacity: 0.55; }
 
-  /* Ряд картинок: фото + рисунок рядом */
-  .previews {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-top: 12px;
-  }
-  .media-preview {
-    position: relative;
-    max-width: 260px;
-  }
+  .previews { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+  .media-preview { position: relative; max-width: 260px; }
   .media-preview img {
-    width: 100%;
-    max-height: 220px;
-    object-fit: contain;
-    border-radius: 12px;
-    display: block;
-    background: #ffffff;
+    width: 100%; max-height: 220px; object-fit: contain;
+    border-radius: 12px; display: block; background: #ffffff;
   }
   #drawPreviewImg { cursor: pointer; }
   .media-preview button {
-    position: absolute;
-    top: 8px; right: 8px;
+    position: absolute; top: 8px; right: 8px;
     width: 30px; height: 30px;
-    border-radius: 50%;
-    border: none;
+    border-radius: 50%; border: none;
     background: rgba(12, 10, 18, 0.7);
-    color: #fff;
-    font-size: 15px;
-    cursor: pointer;
-    line-height: 1;
+    color: #fff; font-size: 15px; cursor: pointer; line-height: 1;
   }
 
-  .save-row {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-top: 14px;
-  }
+  .save-row { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
   .save-btn {
     padding: 12px 32px;
-    border: none;
-    border-radius: 999px;
+    border: none; border-radius: 999px;
     background: linear-gradient(90deg, var(--accent), #9a6bff);
-    color: #fff;
-    font-size: 15px;
-    font-weight: 800;
-    cursor: pointer;
-    font-family: inherit;
+    color: #fff; font-size: 15px; font-weight: 800;
+    cursor: pointer; font-family: inherit;
     box-shadow: 0 4px 16px rgba(123, 92, 255, 0.4);
     transition: transform 0.15s, filter 0.2s;
   }
   .save-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
   .counter { font-size: 12px; color: var(--muted); }
 
-  /* Плашка «рисунок свёрнут» */
   .draw-minimized {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 12px;
-    padding: 9px 16px;
+    display: inline-flex; align-items: center; gap: 8px;
+    margin-top: 12px; padding: 9px 16px;
     border: 1.5px dashed var(--accent);
     border-radius: 999px;
     background: var(--accent-soft);
     color: var(--text);
-    font-size: 14px;
-    cursor: pointer;
-    font-family: inherit;
+    font-size: 14px; cursor: pointer; font-family: inherit;
   }
   .draw-minimized:hover { border-style: solid; }
 
-  /* ---------- Окна ---------- */
   .draw-modal {
-    position: fixed;
-    inset: 0;
+    position: fixed; inset: 0;
     background: rgba(8, 5, 18, 0.7);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    z-index: 50;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px; z-index: 50;
   }
   .draw-box {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 18px;
-    max-width: 860px;
-    width: 100%;
+    max-width: 860px; width: 100%;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-    max-height: 92vh;
-    overflow-y: auto;
+    max-height: 92vh; overflow-y: auto;
     position: relative;
   }
-  .draw-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 10px;
-  }
+  .draw-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; gap: 6px; }
   .draw-head .title { font-weight: 800; font-size: 17px; }
   .draw-head button {
-    border: none;
-    background: transparent;
-    color: var(--text);
-    font-size: 18px;
-    cursor: pointer;
-    padding: 5px 10px;
-    border-radius: 999px;
-    font-family: inherit;
-  }
-  .draw-head button:hover { background: var(--accent-soft); }
-  #draftText {
-    width: 100%;
-    height: 280px;
-    resize: vertical;
-    padding: 14px;
     border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--bg-soft);
-    color: var(--text);
-    font-family: inherit;
-    font-size: 15px;
-    line-height: 1.6;
-    outline: none;
+    background: transparent; color: var(--text);
+    font-size: 14px; cursor: pointer; padding: 6px 12px;
+    border-radius: 999px; font-family: inherit; font-weight: 600;
+  }
+  .draw-head button:hover { background: var(--accent-soft); border-color: var(--accent); }
+  #draftText {
+    width: 100%; height: 280px; resize: vertical;
+    padding: 14px;
+    border: 1px solid var(--border); border-radius: 12px;
+    background: var(--bg-soft); color: var(--text);
+    font-family: inherit; font-size: 15px; line-height: 1.6; outline: none;
   }
   #draftText:focus { border-color: var(--accent); }
 
-  /* ---------- ИИ-чат ---------- */
   .chat-messages {
-    height: 380px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+    height: 340px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 10px;
     padding: 6px 4px;
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -542,10 +373,8 @@
     max-width: 85%;
     padding: 10px 15px;
     border-radius: 16px;
-    font-size: 14px;
-    line-height: 1.55;
-    white-space: pre-wrap;
-    word-break: break-word;
+    font-size: 14px; line-height: 1.55;
+    white-space: pre-wrap; word-break: break-word;
   }
   .chat-msg.user {
     align-self: flex-end;
@@ -560,55 +389,48 @@
     border-bottom-left-radius: 5px;
   }
   .chat-msg.typing { color: var(--muted); font-style: italic; }
-  .chat-input-row {
-    display: flex;
-    gap: 8px;
-    margin-top: 12px;
-    align-items: center;
+  .chat-opts { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .chat-opts select {
+    flex: 1; min-width: 130px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--text);
+    font-family: inherit; font-size: 12px;
+    outline: none;
   }
+  .chat-input-row { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
   .chat-input-row input {
-    flex: 1;
-    padding: 11px 18px;
+    flex: 1; padding: 11px 18px;
     border-radius: 999px;
     border: 1px solid var(--border);
     background: var(--bg-soft);
     color: var(--text);
-    outline: none;
-    font-family: inherit;
-    font-size: 14px;
+    outline: none; font-family: inherit; font-size: 14px;
   }
   .chat-input-row input:focus { border-color: var(--accent); }
   .chat-input-row .send-btn {
-    width: 44px; height: 44px;
-    min-width: 44px;
-    border: none;
-    border-radius: 999px;
+    width: 44px; height: 44px; min-width: 44px;
+    border: none; border-radius: 999px;
     background: linear-gradient(90deg, var(--accent), #9a6bff);
-    color: #fff;
-    font-size: 17px;
-    cursor: pointer;
+    color: #fff; font-size: 17px; cursor: pointer;
   }
   .chat-input-row .send-btn:hover { filter: brightness(1.12); }
   .ai-settings {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: 10px;
-    padding: 10px;
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-top: 10px; padding: 10px;
     border: 1px dashed var(--border);
     border-radius: 12px;
   }
   .ai-settings input {
-    flex: 1;
-    min-width: 140px;
+    flex: 1; min-width: 140px;
     padding: 7px 12px;
     border-radius: 10px;
     border: 1px solid var(--border);
     background: var(--bg-soft);
     color: var(--text);
-    font-size: 12px;
-    font-family: inherit;
-    outline: none;
+    font-size: 12px; font-family: inherit; outline: none;
   }
   .ai-settings input:focus { border-color: var(--accent); }
   .ai-settings button {
@@ -617,16 +439,12 @@
     border: 1px solid var(--accent);
     background: var(--accent-soft);
     color: var(--text);
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 600;
+    font-family: inherit; font-size: 12px; font-weight: 600;
     cursor: pointer;
   }
 
-  /* Режим фокуса */
   .focus-overlay {
-    position: fixed;
-    inset: 0;
+    position: fixed; inset: 0;
     background:
       radial-gradient(800px 400px at 80% -5%, rgba(123, 92, 255, 0.2), transparent 60%),
       var(--bg);
@@ -635,7 +453,7 @@
     padding: 40px 20px;
   }
   .focus-box {
-    max-width: 760px;
+    max-width: 1000px;
     margin: 0 auto;
     background: var(--card);
     border: 1px solid var(--border);
@@ -643,59 +461,73 @@
     padding: 30px;
     box-shadow: var(--shadow);
   }
-  .focus-body {
-    font-size: 17px;
-    line-height: 1.7;
-    word-break: break-word;
+  .focus-layout { display: grid; grid-template-columns: 230px 1fr; gap: 24px; }
+  @media (max-width: 820px) {
+    .focus-layout { grid-template-columns: 1fr; }
+    .focus-list { display: none; }
   }
+  .focus-list {
+    border-right: 1px solid var(--border);
+    padding-right: 16px;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+  .focus-list button {
+    display: block; width: 100%; text-align: left;
+    padding: 8px 10px; margin-bottom: 4px;
+    border: none; border-radius: 10px;
+    background: transparent; color: var(--text);
+    font-family: inherit; font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .focus-list button:hover { background: var(--accent-soft); }
+  .focus-list button.active { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  .focus-body { font-size: 17px; line-height: 1.7; word-break: break-word; }
   .focus-body img { max-width: 100%; border-radius: 12px; margin-top: 14px; }
-  .focus-body .hl { background: var(--hl); border-radius: 3px; padding: 0 2px; }
-
-  .draw-tools {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
+  .focus-body.selfcheck :not(h1):not(h2):not(h3):not(strong):not(b) {
+    filter: blur(5px);
+    transition: filter 0.3s;
   }
+
+  .draw-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
   .draw-tools button {
-    padding: 8px 12px;
+    padding: 8px 10px;
     border: 1px solid var(--border);
     border-radius: 12px;
     background: transparent;
     color: var(--text);
     font-size: 15px;
-    cursor: pointer;
-    font-family: inherit;
+    cursor: pointer; font-family: inherit;
+    min-width: 38px;
   }
-  .draw-tools button.active {
-    background: var(--accent-soft);
-    border-color: var(--accent);
-  }
+  .draw-tools button.active { background: var(--accent-soft); border-color: var(--accent); }
   .draw-tools input[type="color"] {
-    width: 34px; height: 32px;
+    width: 40px; height: 32px;
     border: 1px solid var(--border);
     border-radius: 12px;
     background: transparent;
-    cursor: pointer;
-    padding: 2px;
+    cursor: pointer; padding: 2px;
   }
   .draw-tools input[type="range"] { width: 90px; accent-color: var(--accent); }
   .draw-tools label {
-    font-size: 13px;
-    color: var(--muted);
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
+    font-size: 13px; color: var(--muted);
+    display: inline-flex; align-items: center; gap: 5px;
   }
-  .swatches { display: flex; gap: 5px; }
-  .swatch {
-    width: 22px; height: 22px;
-    border-radius: 50%;
+  .palette {
+    display: grid;
+    grid-template-columns: repeat(10, 26px);
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+  .palette .swatch {
+    width: 26px; height: 26px;
+    border-radius: 6px;
     border: 2px solid var(--border);
     cursor: pointer;
   }
-  .swatch.active { border-color: var(--accent); transform: scale(1.15); }
+  .palette .swatch.active { border-color: var(--text); transform: scale(1.1); }
+  .palette-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
   #drawCanvas {
     width: 100%;
     border: 1px solid var(--border);
@@ -706,11 +538,8 @@
     display: block;
   }
   .draw-actions {
-    display: flex;
-    gap: 8px;
-    justify-content: flex-end;
-    margin-top: 12px;
-    flex-wrap: wrap;
+    display: flex; gap: 8px; justify-content: flex-end;
+    margin-top: 12px; flex-wrap: wrap;
   }
   .draw-actions button {
     padding: 9px 18px;
@@ -718,21 +547,41 @@
     border-radius: 999px;
     background: transparent;
     color: var(--text);
-    cursor: pointer;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
+    cursor: pointer; font-family: inherit;
+    font-size: 14px; font-weight: 600;
   }
   .draw-actions .primary {
     background: linear-gradient(90deg, var(--accent), #9a6bff);
     border-color: transparent;
-    color: #fff;
-    font-weight: 800;
+    color: #fff; font-weight: 800;
   }
   .draw-actions .primary:hover { filter: brightness(1.12); }
   .draw-actions button:hover:not(.primary) { background: var(--accent-soft); border-color: var(--accent); }
 
-  /* ---------- Заметки ---------- */
+  .fc-counter { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .fc-card { cursor: pointer; perspective: 900px; min-height: 170px; }
+  .fc-inner {
+    position: relative; min-height: 170px;
+    transition: transform 0.5s;
+    transform-style: preserve-3d;
+  }
+  .fc-card.flipped .fc-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute; inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 20px;
+    border-radius: 14px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    font-size: 16px; line-height: 1.55;
+    word-break: break-word;
+    white-space: pre-wrap;
+  }
+  .fc-back { transform: rotateY(180deg); background: var(--accent-soft); border-color: var(--accent); }
+
   .notes {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -744,8 +593,7 @@
     border-radius: var(--radius);
     padding: 18px;
     box-shadow: var(--shadow);
-    display: flex;
-    flex-direction: column;
+    display: flex; flex-direction: column;
     transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
     position: relative;
   }
@@ -757,8 +605,7 @@
   .note h3 { font-size: 16px; margin-bottom: 8px; word-break: break-word; }
   .note .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
   .note .chip {
-    font-size: 12px;
-    font-weight: 600;
+    font-size: 12px; font-weight: 600;
     padding: 3px 11px;
     border-radius: 999px;
     background: var(--accent-soft);
@@ -767,19 +614,8 @@
   }
   body[data-theme="dark"] .note .chip { color: #bda7ff; }
   .note .chip:hover { filter: brightness(1.2); }
-  .note .body {
-    font-size: 14px;
-    line-height: 1.6;
-    word-break: break-word;
-    flex: 1;
-  }
-  .note .body .hl { background: var(--hl); border-radius: 3px; padding: 0 2px; }
-  .note .media-row {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-top: 10px;
-  }
+  .note .body { font-size: 14px; line-height: 1.6; word-break: break-word; flex: 1; }
+  .note .media-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
   .note .media-row img {
     max-width: calc(50% - 5px);
     min-width: 110px;
@@ -789,7 +625,6 @@
     background: #ffffff;
   }
   .note .meta-line { font-size: 12px; color: var(--muted); margin-top: 10px; }
-  .note .meta-line .bell { color: var(--accent-2); font-weight: 700; }
   .note .actions { display: flex; gap: 4px; margin-top: 10px; flex-wrap: wrap; }
   .note .actions button {
     border: none;
@@ -805,10 +640,11 @@
   .note .actions .pinned { background: var(--accent-soft); }
   .note .actions .delete:hover { background: rgba(220, 60, 60, 0.18); color: #ff7a7a; }
 
+  mark.s-hl { background: var(--accent-soft); color: inherit; border-radius: 3px; padding: 0 2px; }
+
   .empty { grid-column: 1/-1; text-align: center; color: var(--muted); padding: 40px 0; }
   .empty::after { content: ' ❄️'; }
 
-  /* ---------- Зимний иней на карточках и окнах ---------- */
   .note::before, .editor::before, .draw-box::before {
     content: '';
     position: absolute;
@@ -818,18 +654,15 @@
     background: linear-gradient(90deg, transparent, rgba(190, 220, 255, 0.35), transparent);
   }
 
-  /* ---------- Всплывающие подсказки ---------- */
   .tip-bubble {
-    position: fixed;
-    z-index: 100;
+    position: fixed; z-index: 100;
     max-width: 260px;
     padding: 7px 14px;
     border-radius: 10px;
     background: linear-gradient(90deg, #2b2544, #3a2f5e);
     border: 1px solid #4a3f78;
     color: #f4f2fb;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 13px; font-weight: 600;
     white-space: nowrap;
     pointer-events: none;
     opacity: 0;
@@ -837,17 +670,13 @@
     transition: opacity 0.15s ease, transform 0.15s ease;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
   }
-  .tip-bubble.show {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  .tip-bubble.show { opacity: 1; transform: translateY(0); }
   body[data-theme="light"] .tip-bubble {
     background: linear-gradient(90deg, #17141f, #322a4d);
     border-color: #4a3f78;
     color: #fff;
   }
 
-  /* ---------- Адаптация под телефон ---------- */
   @media (max-width: 600px) {
     body { padding: 20px 12px 40px; }
     h1 { font-size: 27px; }
@@ -857,6 +686,8 @@
     .meta-row input[type="datetime-local"] { max-width: 190px; }
     .chat-messages { height: 300px; }
     .draw-box { padding: 12px; }
+    .palette { grid-template-columns: repeat(10, 22px); }
+    .palette .swatch { width: 22px; height: 22px; }
     .note { padding: 14px; }
     .fmt-popup { left: 0; right: auto; max-width: calc(100vw - 60px); }
   }
@@ -864,13 +695,9 @@
 </head>
 <body data-theme="dark">
 
-<!-- Плашка напоминаний -->
 <div class="reminder-bar" id="reminderBar" hidden></div>
 
-<!-- Слой с формулами на фоне -->
 <div class="formula-bg" id="formulaBg" aria-hidden="true"></div>
-
-<!-- Зимний снег -->
 <canvas id="snowCanvas"></canvas>
 
 <div class="container">
@@ -882,9 +709,13 @@
     <button class="side-btn" onclick="openDraft()" title="Черновик — быстрые мысли без сохранения в заметки">📝</button>
     <button class="side-btn" onclick="openChat()" title="ИИ-ассистент — спросить что угодно">🤖</button>
     <button class="side-btn" onclick="exportAll()" title="Скачать все заметки — резервная копия">⬇️</button>
+    <button class="side-btn" onclick="document.getElementById('importInput').click()" title="Импорт заметок из резервной копии notes-backup.json">⬆️</button>
     <button class="side-btn" id="themeBtn" onclick="toggleTheme()" title="Сменить тему">🌙</button>
+    <input type="file" id="importInput" accept=".json,application/json" hidden onchange="importAll(this)">
   </div>
-  <p class="tagline">Личные заметки студентов </p>
+  <p class="tagline">Личные заметки студентов ❄️ зимняя сессия близко</p>
+  <div class="progress-track" id="progressTrack" hidden><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-label" id="progressLabel"></div>
 
   <div class="tabs" id="tabs"></div>
   <input class="search" id="search" placeholder="Поиск по заметкам… (можно #тег)">
@@ -892,12 +723,11 @@
   <div class="editor">
     <input type="text" id="title" placeholder="Заголовок ☃️">
     <div class="toolbar">
-      <button type="button" id="fmtBtn" onclick="toggleFmtPopup(event)" title="Форматирование текста — жирный, курсив, списки, маркер и другое">Аа</button>
+      <button type="button" id="fmtBtn" onclick="toggleFmtPopup(event)" title="Форматирование: жирный, курсив, списки, таблица, символы">Аа</button>
       <button type="button" id="micBtn" onmousedown="event.preventDefault()" onclick="toggleDictation('editor')" title="Ввести текст голосом — диктуйте, текст появится в заметке">🎤</button>
       <label class="photo-btn" title="Прикрепить фото">📷<input type="file" id="photoInput" accept="image/*" hidden onchange="pickPhoto(this)"></label>
       <button type="button" class="photo-btn" onclick="openDraw()" title="Нарисовать рисунок для заметки">🎨</button>
 
-      <!-- Панель форматирования -->
       <div class="fmt-popup" id="fmtPopup" hidden>
         <button type="button" onmousedown="event.preventDefault()" onclick="fmt('bold'); closeFmtPopup()" title="Жирный"><b>Ж</b></button>
         <button type="button" onmousedown="event.preventDefault()" onclick="fmt('italic'); closeFmtPopup()" title="Курсив"><i>К</i></button>
@@ -906,10 +736,30 @@
         <button type="button" onmousedown="event.preventDefault()" onclick="fmt('insertOrderedList'); closeFmtPopup()" title="Нумерованный список">1.</button>
         <button type="button" onmousedown="event.preventDefault()" onclick="fmt('insertUnorderedList'); closeFmtPopup()" title="Список с точками">•</button>
         <button type="button" onmousedown="event.preventDefault()" onclick="insertChecklist(); closeFmtPopup()" title="Вставить чек-лист — пункты с галочками">☑</button>
+        <button type="button" onmousedown="event.preventDefault()" onclick="insertTable(); closeFmtPopup()" title="Вставить таблицу 3 на 3">▦</button>
         <button type="button" onmousedown="event.preventDefault()" onclick="calcSelection(); closeFmtPopup()" title="Посчитать выделенное выражение, например 12*45+2">🧮</button>
-        <button type="button" onmousedown="event.preventDefault()" onclick="highlight(); closeFmtPopup()" title="Выделить как маркером">🖍</button>
-        <button type="button" onmousedown="event.preventDefault()" onclick="clearHighlight(); closeFmtPopup()" title="Убрать выделение маркером">Снять</button>
         <button type="button" id="spellBtn" class="active" onmousedown="event.preventDefault()" onclick="toggleSpell()" title="Проверка орфографии вкл/выкл">abc</button>
+        <div class="sep">Символы — встанут на место курсора</div>
+        <button type="button" class="sym" onmousedown="event.preventDefault()" onclick="insertSymbol('Σ')" title="Сумма">Σ</button>
+        <button type="button" class="sym" onmousedown="event.preventDefault()" onclick="insertSymbol('√')" title="Корень">√</button>
+        <button type="button" class="sym" onmousedown="event.preventDefault()" onclick="insertSymbol('∫')" title="Интеграл">∫</button>
+        <button type="button" class="sym" onmousedown="event.preventDefault()" onclick="insertSymbol('π')" title="Пи">π</button>
+        <button type="button" class="sym" onmousedown="event.preventDefault()" onclick="insertSymbol('≈')" title="Примерно равно">≈</button>
+        <button type="button" class="sym" onmousedown="event.preventDefault()" onclick="insertSymbol('≠')" title="Не равно">≠</button>
+        <button type="button" class="sym" onmousedown="event.preventDefault()" onclick="insertSymbol('≤')" title="Меньше или равно">≤</button>
+        <button type="button" class="sym" onmousedown="event.preventDefault()" onclick="insertSymbol('≥')" title="Больше или равно">≥</button>
+        <button type="button" class="sym" onmousedown="event.preventDefault()" onclick="insertSymbol('±')" title="Плюс-минус">±</button>
+        <button type="button" class="sym" onmousedown="event.preventDefault()" onclick="insertSymbol('×')" title="Умножить">×</button>
+        <button type="button" class="sym" onmousedown="event.preventDefault()" onclick="insertSymbol('²')" title="Квадрат">²</button>
+        <button type="button" class="sym" onmousedown="event.preventDefault()" onclick="insertSymbol('³')" title="Куб">³</button>
+        <button type="button" class="sym" onmousedown="event.preventDefault()" onclick="insertSymbol('°')" title="Градус">°</button>
+        <button type="button" class="sym" onmousedown="event.preventDefault()" onclick="insertSymbol('∞')" title="Бесконечность">∞</button>
+        <button type="button" class="sym" onmousedown="event.preventDefault()" onclick="insertSymbol('∆')" title="Дельта">∆</button>
+        <button type="button" class="sym" onmousedown="event.preventDefault()" onclick="insertSymbol('α')" title="Альфа">α</button>
+        <button type="button" class="sym" onmousedown="event.preventDefault()" onclick="insertSymbol('β')" title="Бета">β</button>
+        <button type="button" class="sym" onmousedown="event.preventDefault()" onclick="insertSymbol('λ')" title="Лямбда">λ</button>
+        <button type="button" class="sym" onmousedown="event.preventDefault()" onclick="insertSymbol('μ')" title="Мю">μ</button>
+        <button type="button" class="sym" onmousedown="event.preventDefault()" onclick="insertSymbol('Ω')" title="Омега">Ω</button>
       </div>
     </div>
     <div class="meta-row">
@@ -926,7 +776,7 @@
         <span class="nswatch" style="background:#ef4444" onclick="pickNoteColor(this,'#ef4444')" title="Красная карточка"></span>
       </div>
     </div>
-    <div id="editorText" class="editor-text" contenteditable="true" spellcheck="true" data-placeholder="Текст заметки… #теги можно писать прямо здесь"></div>
+    <div id="editorText" class="editor-text" contenteditable="true" spellcheck="true" data-placeholder="Текст заметки… #теги можно писать прямо здесь. Строка «вопрос — ответ» станет флеш-карточкой 🎴"></div>
     <div class="previews" id="previews">
       <div class="media-preview" id="photoPreview" hidden>
         <img id="previewImg" alt="Фото">
@@ -946,7 +796,7 @@
     </div>
   </div>
 
-  <div class="notes" id="notes"></div>
+  <div id="notesWrap"><div class="notes" id="notes"></div></div>
 </div>
 
 <!-- ИИ-чат -->
@@ -966,6 +816,17 @@
       <input type="text" id="aiModel" placeholder="Модель, например gpt-4o-mini">
       <input type="password" id="aiKey" placeholder="API-ключ">
       <button type="button" onclick="saveAiSettings()" title="Сохранится только в вашем браузере">Сохранить</button>
+    </div>
+    <div class="chat-opts">
+      <select id="aiMode" title="Режим ассистента">
+        <option value="assistant">Обычный помощник</option>
+        <option value="tutor">Объясни как репетитор</option>
+        <option value="quiz">Задай вопросы по теме</option>
+        <option value="proofread">Проверь на ошибки</option>
+      </select>
+      <select id="aiNoteSelect" title="Прикрепить заметку — ИИ увидит её текст">
+        <option value="">— без заметки —</option>
+      </select>
     </div>
     <div class="chat-input-row">
       <button type="button" class="photo-btn" id="chatMic" onclick="toggleDictation('chat')" title="Продиктовать вопрос голосом">🎤</button>
@@ -993,21 +854,12 @@
       <button id="tool-circle" onclick="setTool('circle')" title="Круг">⭕</button>
       <button id="tool-triangle" onclick="setTool('triangle')" title="Треугольник">🔻</button>
       <button id="tool-fill" onclick="setTool('fill')" title="Заливка — закрасить замкнутую область">🪣</button>
-      <input type="color" id="drawColor" value="#7b5cff" oninput="setColor(this.value)" title="Цвет кисти">
-      <div class="swatches">
-        <div class="swatch active" style="background:#7b5cff" onclick="pickSwatch(this,'#7b5cff')" title="Фиолетовый"></div>
-        <div class="swatch" style="background:#c6f135" onclick="pickSwatch(this,'#c6f135')" title="Лаймовый"></div>
-        <div class="swatch" style="background:#e05555" onclick="pickSwatch(this,'#e05555')" title="Красный"></div>
-        <div class="swatch" style="background:#f59e0b" onclick="pickSwatch(this,'#f59e0b')" title="Оранжевый"></div>
-        <div class="swatch" style="background:#10b981" onclick="pickSwatch(this,'#10b981')" title="Зелёный"></div>
-        <div class="swatch" style="background:#3b82f6" onclick="pickSwatch(this,'#3b82f6')" title="Синий"></div>
-        <div class="swatch" style="background:#ec4899" onclick="pickSwatch(this,'#ec4899')" title="Розовый"></div>
-        <div class="swatch" style="background:#141414" onclick="pickSwatch(this,'#141414')" title="Чёрный"></div>
-        <div class="swatch" style="background:#ffffff" onclick="pickSwatch(this,'#ffffff')" title="Белый"></div>
-      </div>
+      <input type="color" id="drawColor" value="#7b5cff" oninput="setColor(this.value)" title="Свой цвет">
       <label title="Толщина кисти">Толщина <input type="range" id="drawWidth" min="1" max="30" value="4"></label>
       <label title="Заливать фигуры цветом или рисовать только контур"><input type="checkbox" id="fillShapes" checked> заливать фигуры</label>
     </div>
+    <div class="palette-label">Палитра — как в Paint. Последний ряд: белый, серые и оттенки. Свой цвет — кнопка рядом с инструментами.</div>
+    <div class="palette" id="drawPalette"></div>
     <canvas id="drawCanvas" width="800" height="450"></canvas>
     <div class="draw-actions">
       <button onclick="undoDraw()" title="Отменить последнее действие (до 25 шагов)">↩️ Отменить</button>
@@ -1033,26 +885,53 @@
   </div>
 </div>
 
-<!-- Режим фокуса -->
+<!-- Режим фокуса (две панели) -->
 <div class="focus-overlay" id="focusOverlay" hidden>
   <div class="focus-box">
     <div class="draw-head">
       <div class="title" id="focusTitle"></div>
-      <button type="button" onclick="closeFocus()" title="Закрыть (Esc)">✕ Закрыть</button>
+      <div>
+        <button type="button" id="selfCheckBtn" onclick="toggleSelfCheck()" title="Самопроверка — спрятать текст, оставить только заголовки">🙈 Спрятать текст</button>
+        <button type="button" onclick="closeFocus()" title="Закрыть (Esc)">✕ Закрыть</button>
+      </div>
     </div>
-    <div class="focus-body" id="focusBody"></div>
+    <div class="focus-layout">
+      <div class="focus-list" id="focusList"></div>
+      <div class="focus-body" id="focusBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Флеш-карточки -->
+<div class="draw-modal" id="flashModal" hidden>
+  <div class="draw-box" style="max-width:520px">
+    <div class="draw-head">
+      <div class="title">🎴 <span id="fcTitle"></span></div>
+      <button type="button" onclick="closeFlash()" title="Закрыть">✕</button>
+    </div>
+    <div class="fc-counter" id="fcCounter"></div>
+    <div class="fc-card" id="fcCard" onclick="flipCard()" title="Нажмите, чтобы перевернуть карточку">
+      <div class="fc-inner">
+        <div class="fc-front" id="fcFront"></div>
+        <div class="fc-back" id="fcBack"></div>
+      </div>
+    </div>
+    <div class="draw-actions">
+      <button onclick="fcNext()" title="Следующая карточка">Следующая →</button>
+      <button onclick="closeFlash()" title="Закрыть тренировку">Закрыть</button>
+    </div>
   </div>
 </div>
 
 <script>
   let notes = JSON.parse(localStorage.getItem('notes') || '[]');
   let editId = null;
-  let currentPhoto = null;    // фото отдельно
-  let currentDrawing = null;  // рисунок отдельно
-  let currentNoteColor = '';  // цвет карточки
-  let currentSection = 'Все'; // открытая вкладка
-  let spOn = true;            // проверка орфографии
-  let aiBusy = false;         // ИИ отвечает
+  let currentPhoto = null;
+  let currentDrawing = null;
+  let currentNoteColor = '';
+  let currentSection = 'Все';
+  let spOn = true;
+  let aiBusy = false;
 
   /* ---------- Тема ---------- */
   function applyTheme(t) {
@@ -1103,6 +982,9 @@
     d.textContent = String(str || '');
     return d.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
+  function escapeReg(s) {
+    return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
   function hexToRgb(h) {
     h = h.replace('#', '');
     return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) };
@@ -1121,9 +1003,46 @@
   function fmtDate(iso) {
     return new Date(iso).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   }
+  function plainText(html) {
+    const d = document.createElement('div');
+    d.innerHTML = html || '';
+    return d.innerText || d.textContent || '';
+  }
 
-  /* ---------- Санитизация: пропускаем только безопасное ---------- */
-  const KEEP = { B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', S: 's', STRIKE: 's', OL: 'ol', UL: 'ul', LI: 'li', BR: 'br' };
+  /* ---------- Подсветка найденного в поиске ---------- */
+  function markMatches(root, query) {
+    if (!query) return;
+    const rx = new RegExp(escapeReg(query), 'gi');
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => {
+      const text = node.nodeValue;
+      rx.lastIndex = 0;
+      if (!rx.test(text)) return;
+      rx.lastIndex = 0;
+      const frag = document.createDocumentFragment();
+      let last = 0, m;
+      while ((m = rx.exec(text))) {
+        frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        const mk = document.createElement('mark');
+        mk.className = 's-hl';
+        mk.textContent = m[0];
+        frag.appendChild(mk);
+        last = m.index + m[0].length;
+        if (m[0] === '') break;
+      }
+      frag.appendChild(document.createTextNode(text.slice(last)));
+      node.replaceWith(frag);
+    });
+  }
+
+  /* ---------- Санитизация ---------- */
+  const KEEP = {
+    B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', S: 's', STRIKE: 's',
+    OL: 'ol', UL: 'ul', LI: 'li', BR: 'br',
+    TABLE: 'table', TR: 'tr', TD: 'td', TH: 'th'
+  };
 
   function sanitizeHtml(html) {
     const div = document.createElement('div');
@@ -1132,12 +1051,7 @@
       [...node.children].forEach(child => {
         walk(child);
         const tag = child.tagName;
-        if (tag === 'FONT' && (child.getAttribute('style') || '').includes('background')) {
-          const span = document.createElement('span');
-          span.className = 'hl';
-          [...child.childNodes].forEach(c => span.appendChild(c));
-          child.replaceWith(span);
-        } else if (tag === 'DIV' && child.classList.contains('chk')) {
+        if (tag === 'DIV' && child.classList.contains('chk')) {
           const repl = document.createElement('div');
           repl.className = 'chk';
           if (child.dataset.done) repl.dataset.done = child.dataset.done;
@@ -1165,7 +1079,6 @@
     return div.innerHTML;
   }
 
-  /* ---------- Вставка только текстом ---------- */
   const editorText = document.getElementById('editorText');
   editorText.addEventListener('paste', e => {
     e.preventDefault();
@@ -1188,19 +1101,21 @@
     }
   });
 
-  /* ---------- Форматирование ---------- */
   function fmt(command) {
     document.execCommand('styleWithCSS', false, false);
     document.execCommand(command, false, null);
     editorText.focus();
   }
-  function highlight() {
-    document.execCommand('styleWithCSS', false, true);
-    document.execCommand('hiliteColor', false, 'var(--hl)');
+  function insertSymbol(ch) {
+    editorText.focus();
+    document.execCommand('insertText', false, ch);
   }
-  function clearHighlight() {
-    document.execCommand('styleWithCSS', false, true);
-    document.execCommand('hiliteColor', false, 'transparent');
+  function insertTable() {
+    document.execCommand('insertHTML', false,
+      '<table><tr><th>Колонка 1</th><th>Колонка 2</th><th>Колонка 3</th></tr>' +
+      '<tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>' +
+      '<tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr></table>');
+    editorText.focus();
   }
 
   /* ---------- Чек-листы ---------- */
@@ -1255,7 +1170,6 @@
     }
   }
 
-  /* ---------- Проверка орфографии ---------- */
   function toggleSpell() {
     spOn = !spOn;
     editorText.spellcheck = spOn;
@@ -1263,13 +1177,11 @@
     document.getElementById('spellBtn').classList.toggle('active', spOn);
   }
 
-  /* ---------- Счётчик символов ---------- */
   editorText.addEventListener('input', () => {
     const len = editorText.innerText.replace(/\n+$/, '').length;
     document.getElementById('charCount').textContent = len ? len + ' символов' : '';
   });
 
-  /* ---------- Цвет карточки ---------- */
   function pickNoteColor(el, c) {
     document.querySelectorAll('.nswatch').forEach(s => s.classList.remove('active'));
     el.classList.add('active');
@@ -1307,7 +1219,7 @@
   /* ================= ГОЛОСОВОЙ ВВОД ================= */
   let recognition = null;
   let dictating = false;
-  let dictTarget = null; // 'editor' | 'chat'
+  let dictTarget = null;
 
   function toggleDictation(target) {
     if (dictating) { if (recognition) recognition.stop(); return; }
@@ -1326,9 +1238,7 @@
 
     recognition.onstart = () => {
       dictating = true;
-      const btn = target === 'editor'
-        ? document.getElementById('micBtn')
-        : document.getElementById('chatMic');
+      const btn = target === 'editor' ? document.getElementById('micBtn') : document.getElementById('chatMic');
       btn.classList.add('mic-active');
       btn.textContent = '🔴';
     };
@@ -1381,12 +1291,26 @@
   let undoStack = [];
   let drawStarted = false;
 
+  /* Палитра как в Paint: 20 стандартных цветов двумя рядами */
+  const PAINT_COLORS = [
+    '#000000', '#7f7f7f', '#880015', '#ed1c24', '#ff7f27',
+    '#fff200', '#22b14c', '#00a2e8', '#3f48cc', '#a349a4',
+    '#ffffff', '#c3c3c3', '#b97a57', '#ffaec9', '#ffc90e',
+    '#efe4b0', '#b5e61d', '#99d9ea', '#7092be', '#c8bfe7'
+  ];
+
+  function buildPalette() {
+    const box = document.getElementById('drawPalette');
+    box.innerHTML = PAINT_COLORS.map(c =>
+      `<div class="swatch ${c === drawColor ? 'active' : ''}" style="background:${c}" onclick="pickSwatch(this,'${c}')" title="Цвет ${c}"></div>`
+    ).join('');
+  }
+
   function openDraw() {
     if (!drawStarted) clearDraw(false);
     document.getElementById('drawModal').hidden = false;
     document.getElementById('drawMinimized').hidden = true;
   }
-
   function openDrawWithCurrent() {
     openDraw();
     if (currentDrawing) {
@@ -1402,30 +1326,27 @@
       img.src = currentDrawing;
     }
   }
-
   function closeDraw() {
     document.getElementById('drawModal').hidden = true;
     if (drawStarted) {
       document.getElementById('drawMinimized').hidden = false;
     }
   }
-
   function setTool(t) {
     tool = t;
     document.querySelectorAll('.draw-tools button[id^="tool-"]')
       .forEach(b => b.classList.toggle('active', b.id === 'tool-' + t));
   }
-
   function setColor(c) {
     drawColor = c;
     document.getElementById('drawColor').value = c;
+    buildPalette();
   }
   function pickSwatch(el, c) {
-    document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.palette .swatch').forEach(s => s.classList.remove('active'));
     el.classList.add('active');
     setColor(c);
   }
-
   function pushUndo() {
     undoStack.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
     if (undoStack.length > 25) undoStack.shift();
@@ -1441,7 +1362,6 @@
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
-
   function pos(e) {
     const r = canvas.getBoundingClientRect();
     return {
@@ -1518,7 +1438,6 @@
     }
   }
 
-  /* Заливка (ведро) */
   function floodFill(px, py, hex) {
     const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
     const data = img.data;
@@ -1592,7 +1511,7 @@
     if (e.target === e.currentTarget) closeDraft();
   });
 
-  /* ---------- Экспорт всех заметок ---------- */
+  /* ---------- Экспорт и импорт заметок ---------- */
   function exportAll() {
     const blob = new Blob([JSON.stringify(notes, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
@@ -1600,6 +1519,32 @@
     a.download = 'notes-backup.json';
     a.click();
     URL.revokeObjectURL(a.href);
+  }
+  function importAll(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const incoming = JSON.parse(e.target.result);
+        if (!Array.isArray(incoming)) throw new Error();
+        let added = 0;
+        incoming.forEach(n => {
+          if (!n || typeof n !== 'object' || !n.id) return;
+          if (notes.some(x => x.id === n.id)) return;
+          notes.unshift(n);
+          added++;
+        });
+        persist();
+        fillSectionsDatalist();
+        render();
+        alert(added ? `Загружено заметок: ${added}` : 'Новых заметок нет — всё уже есть в списке.');
+      } catch {
+        alert('Не получилось прочитать файл — нужен notes-backup.json, сохранённый кнопкой ⬇️.');
+      }
+      input.value = '';
+    };
+    reader.readAsText(file);
   }
 
   /* ---------- Напоминания ---------- */
@@ -1639,19 +1584,99 @@
       getSections().filter(s => s !== 'Все').map(s => `<option value="${escapeHtml(s)}">`).join('');
   }
 
-  /* ---------- Режим фокуса ---------- */
+  /* ---------- Полоска прогресса ---------- */
+  function updateProgress() {
+    let total = 0, done = 0;
+    notes.forEach(n => {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = n.text || '';
+      total += tmp.querySelectorAll('.chk').length;
+      done += tmp.querySelectorAll('.chk[data-done="1"]').length;
+    });
+    const track = document.getElementById('progressTrack');
+    const label = document.getElementById('progressLabel');
+    if (!total) { track.hidden = true; label.textContent = ''; return; }
+    track.hidden = false;
+    const pct = Math.round(done / total * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    label.textContent = `☑ Выполнено пунктов: ${done} из ${total} (${pct}%)`;
+  }
+
+  /* ---------- Режим фокуса с двумя панелями ---------- */
   function focusNote(id) {
     const n = notes.find(x => x.id === id);
     if (!n) return;
     document.getElementById('focusTitle').textContent = n.title || 'Без названия';
-    document.getElementById('focusBody').innerHTML = n.text || '';
+    const body = document.getElementById('focusBody');
+    body.innerHTML = n.text || '';
+    body.classList.remove('selfcheck');
+    document.getElementById('selfCheckBtn').textContent = '🙈 Спрятать текст';
+    renderFocusList(id);
     document.getElementById('focusOverlay').hidden = false;
+  }
+  function renderFocusList(activeId) {
+    const list = document.getElementById('focusList');
+    list.innerHTML = notes.map(n =>
+      `<button class="${n.id === activeId ? 'active' : ''}" onclick="focusNote(${n.id})" title="Открыть эту заметку">${escapeHtml(n.title || 'Без названия')}</button>`
+    ).join('');
   }
   function closeFocus() {
     document.getElementById('focusOverlay').hidden = true;
   }
+  function toggleSelfCheck() {
+    const body = document.getElementById('focusBody');
+    const on = body.classList.toggle('selfcheck');
+    document.getElementById('selfCheckBtn').textContent = on ? '👁 Показать текст' : '🙈 Спрятать текст';
+  }
+  document.getElementById('focusBody').addEventListener('click', () => {
+    document.getElementById('focusBody').classList.remove('selfcheck');
+    document.getElementById('selfCheckBtn').textContent = '🙈 Спрятать текст';
+  });
 
-  /* ---------- Печать заметки в PDF ---------- */
+  /* ---------- Флеш-карточки ---------- */
+  let fcDeck = [], fcIdx = 0;
+
+  function openFlashcards(id) {
+    const n = notes.find(x => x.id === id);
+    if (!n) return;
+    const lines = plainText(n.text).split(/\n+/);
+    fcDeck = lines
+      .map(l => l.trim())
+      .filter(l => l)
+      .map(l => l.split(/\s+—\s+|\s+-\s+/))
+      .filter(p => p.length >= 2)
+      .map(p => ({ q: p[0].trim(), a: p.slice(1).join(' — ').trim() }));
+    if (!fcDeck.length) {
+      alert('В заметке нет карточек. Пишите пары строками: «вопрос — ответ» через длинное тире, по одной на строку.');
+      return;
+    }
+    document.getElementById('fcTitle').textContent = n.title || 'Без названия';
+    fcIdx = 0;
+    renderFc();
+    document.getElementById('flashModal').hidden = false;
+  }
+  function renderFc() {
+    const c = fcDeck[fcIdx];
+    document.getElementById('fcCounter').textContent = `Карточка ${fcIdx + 1} из ${fcDeck.length}`;
+    document.getElementById('fcFront').textContent = c.q;
+    document.getElementById('fcBack').textContent = c.a;
+    document.getElementById('fcCard').classList.remove('flipped');
+  }
+  function flipCard() {
+    document.getElementById('fcCard').classList.toggle('flipped');
+  }
+  function fcNext() {
+    fcIdx = (fcIdx + 1) % fcDeck.length;
+    renderFc();
+  }
+  function closeFlash() {
+    document.getElementById('flashModal').hidden = true;
+  }
+  document.getElementById('flashModal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeFlash();
+  });
+
+  /* ---------- Печать в PDF ---------- */
   function printNote(id) {
     const n = notes.find(x => x.id === id);
     if (!n) return;
@@ -1662,6 +1687,8 @@
         body { font-family: 'Segoe UI', sans-serif; padding: 40px; max-width: 700px; margin: 0 auto; color: #222; }
         h1 { color: #6b47ff; }
         img { max-width: 100%; border-radius: 8px; }
+        table { border-collapse: collapse; }
+        td, th { border: 1px solid #ccc; padding: 4px 10px; }
         .chk { display: flex; gap: 8px; }
         .chk[data-done="1"] .chk-text { text-decoration: line-through; color: #999; }
         .foot { color: #999; font-size: 12px; margin-top: 30px; }
@@ -1677,16 +1704,23 @@
 
   /* ================= ИИ-ЧАТ ================= */
   let chatHistory = JSON.parse(localStorage.getItem('chat') || '[]');
-  const CHAT_SYSTEM = 'Ты — дружелюбный помощник студента в приложении заметок «Хексли Колледж». Отвечай кратко, по делу и на русском языке. Помогай с учёбой: объясняй темы, проверяй задачи, подсказывай, как структурировать заметки.';
+  const BASE_PROMPT = 'Ты — дружелюбный помощник студента в приложении заметок «Хексли Колледж». Отвечай кратко, по делу и на русском языке.';
+  const AI_PROMPTS = {
+    assistant: BASE_PROMPT + ' Помогай с учёбой: объясняй темы, проверяй задачи, подсказывай, как структурировать заметки.',
+    tutor: BASE_PROMPT + ' Ты — терпеливый репетитор. Объясняй простыми словами, с примерами и маленькими шагами, затем мягко проверяй понимание встречным вопросом.',
+    quiz: BASE_PROMPT + ' Ты — экзаменатор. Пользователь назовёт тему — задавай по одному короткому вопросу за раз, принимай ответы, говори «верно» или мягко поправляй, и задавай следующий вопрос.',
+    proofread: BASE_PROMPT + ' Ты — редактор. Пользователь пришлёт текст: покажи исправленный вариант целиком и кратко перечисли, что исправлено.'
+  };
 
   function openChat() {
     document.getElementById('chatModal').hidden = false;
+    const sel = document.getElementById('aiNoteSelect');
+    sel.innerHTML = '<option value="">— без заметки —</option>' +
+      notes.map(n => `<option value="${n.id}">${escapeHtml(n.title || 'Без названия')}</option>`).join('');
     renderChat();
     setTimeout(() => document.getElementById('chatInput').focus(), 50);
   }
-  function closeChat() {
-    document.getElementById('chatModal').hidden = true;
-  }
+  function closeChat() { document.getElementById('chatModal').hidden = true; }
   function clearChat() {
     if (confirm('Очистить переписку?')) {
       chatHistory = [];
@@ -1713,7 +1747,7 @@
   function renderChat() {
     const box = document.getElementById('chatMessages');
     box.innerHTML = chatHistory.length ? '' :
-      '<div class="chat-msg ai">Привет! Я ИИ-ассистент Хексли Колледжа 🤖 Спросите что-нибудь — например: «объясни теорему Пифагора простыми словами» или «составь план конспекта по молекулярной физике».</div>';
+      '<div class="chat-msg ai">Привет! Я ИИ-ассистент Хексли Колледжа 🤖 Выберите режим под строкой: могу объяснить тему как репетитор, погонять вас вопросами или проверить текст на ошибки. Можно и прикрепить заметку — я её прочитаю.</div>';
     chatHistory.forEach(m => addMsgEl(m.role, m.content));
     box.scrollTop = box.scrollHeight;
   }
@@ -1727,8 +1761,7 @@
     return el;
   }
 
-  /* Запрос к ИИ: сначала пробуем свой ключ, иначе бесплатный режим */
-  async function askAI() {
+  async function askAI(system) {
     const key = localStorage.getItem('aiKey');
     const url = localStorage.getItem('aiUrl');
 
@@ -1742,7 +1775,7 @@
         body: JSON.stringify({
           model: localStorage.getItem('aiModel') || 'gpt-4o-mini',
           messages: [
-            { role: 'system', content: CHAT_SYSTEM },
+            { role: 'system', content: system },
             ...chatHistory.slice(-20)
           ]
         })
@@ -1753,7 +1786,7 @@
       return msg ? msg.content : 'Пустой ответ от API.';
     }
 
-    const prompt = CHAT_SYSTEM + '\n\n' +
+    const prompt = system + '\n\n' +
       chatHistory.slice(-10).map(m => (m.role === 'user' ? 'Вопрос: ' : 'Ответ: ') + m.content).join('\n') +
       '\nОтвет:';
     const res = await fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt) + '?model=openai');
@@ -1763,9 +1796,15 @@
 
   async function sendChat() {
     const input = document.getElementById('chatInput');
-    const q = input.value.trim();
+    let q = input.value.trim();
     if (!q || aiBusy) return;
     input.value = '';
+
+    const noteId = +document.getElementById('aiNoteSelect').value || null;
+    if (noteId) {
+      const n = notes.find(x => x.id === noteId);
+      if (n) q = `Вот моя заметка «${n.title || 'Без названия'}»:\n\n${plainText(n.text).slice(0, 4000)}\n\n${q}`;
+    }
 
     chatHistory.push({ role: 'user', content: q });
     addMsgEl('user', q);
@@ -1775,7 +1814,8 @@
     aiBusy = true;
 
     try {
-      const answer = await askAI();
+      const system = AI_PROMPTS[document.getElementById('aiMode').value] || AI_PROMPTS.assistant;
+      const answer = await askAI(system);
       chatHistory.push({ role: 'assistant', content: answer });
       try { localStorage.setItem('chat', JSON.stringify(chatHistory)); } catch {}
       typing.textContent = answer;
@@ -1812,6 +1852,7 @@
     document.querySelectorAll('.nswatch').forEach((s, i) => s.classList.toggle('active', i === 0));
     currentNoteColor = '';
     document.getElementById('charCount').textContent = '';
+    localStorage.removeItem('autosave');
   }
 
   function save() {
@@ -1835,8 +1876,7 @@
     } else {
       notes.unshift({
         id: Date.now(),
-        title,
-        text,
+        title, text,
         photo: currentPhoto,
         drawing: currentDrawing,
         color: currentNoteColor,
@@ -1854,6 +1894,39 @@
     fillSectionsDatalist();
     render();
   }
+
+  /* ---------- Автосохранение черновика редактора ---------- */
+  setInterval(() => {
+    const t = document.getElementById('title').value;
+    const hasText = editorText.innerText.trim();
+    if (editId === null && (t || hasText)) {
+      localStorage.setItem('autosave', JSON.stringify({
+        title: t,
+        text: editorText.innerHTML,
+        section: document.getElementById('sectionInput').value,
+        reminder: document.getElementById('reminderInput').value,
+        color: currentNoteColor
+      }));
+    }
+  }, 5000);
+
+  (function restoreAutosave() {
+    try {
+      const as = JSON.parse(localStorage.getItem('autosave') || 'null');
+      if (!as || (!as.title && !as.text)) return;
+      if (as.text === '<br>' || as.text === '<div><br></div>') return;
+      document.getElementById('title').value = as.title || '';
+      editorText.innerHTML = as.text || '';
+      document.getElementById('sectionInput').value = as.section || '';
+      document.getElementById('reminderInput').value = as.reminder || '';
+      currentNoteColor = as.color || '';
+      document.querySelectorAll('.nswatch').forEach(s => {
+        s.classList.toggle('active', (s.getAttribute('onclick') || '').includes(`'${currentNoteColor}'`));
+      });
+      const len = editorText.innerText.replace(/\n+$/, '').length;
+      if (len) document.getElementById('charCount').textContent = len + ' символов';
+    } catch {}
+  })();
 
   function edit(id) {
     const n = notes.find(n => n.id === id);
@@ -1895,7 +1968,6 @@
     checkReminders();
   }
 
-  /* ---------- Закрепление, копирование ---------- */
   function pinNote(id) {
     const n = notes.find(x => x.id === id);
     n.pinned = !n.pinned;
@@ -1917,7 +1989,6 @@
     render();
   }
 
-  /* ---------- Поиск по тегам ---------- */
   function searchFor(tag) {
     document.getElementById('search').value = tag;
     render();
@@ -1926,14 +1997,15 @@
   /* ---------- Рендер ---------- */
   function render() {
     renderTabs();
-    const query = document.getElementById('search').value.toLowerCase();
-    const box = document.getElementById('notes');
-    let list = notes.filter(n =>
+    updateProgress();
+    const query = document.getElementById('search').value.toLowerCase().trim();
+    const list = notes.filter(n =>
       (currentSection === 'Все' || n.section === currentSection) &&
       (n.title.toLowerCase().includes(query) || n.text.toLowerCase().includes(query))
-    );
-    list = list.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+    ).slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 
+    const box = document.getElementById('notes');
+    document.getElementById('notesWrap').style.display = '';
     box.innerHTML = list.length ? '' : '<div class="empty">Пока пусто. Напишите первую заметку ✍️</div>';
 
     list.forEach(n => {
@@ -1962,23 +2034,27 @@
         <div class="actions">
           <button class="${n.pinned ? 'pinned' : ''}" onclick="pinNote(${n.id})" title="${n.pinned ? 'Открепить — вернётся в общий порядок' : 'Закрепить — будет всегда сверху'}">📌</button>
           <button onclick="duplicateNote(${n.id})" title="Создать копию заметки">⧉</button>
+          <button onclick="openFlashcards(${n.id})" title="Флеш-карточки из строк «вопрос — ответ»">🎴</button>
           <button onclick="printNote(${n.id})" title="Сохранить заметку как PDF через печать">🖨</button>
           <button onclick="focusNote(${n.id})" title="Открыть заметку на весь экран">⛶</button>
           <button class="edit" onclick="edit(${n.id})" title="Редактировать заметку">Изменить</button>
           <button class="delete" onclick="del(${n.id})" title="Удалить заметку">🗑</button>
         </div>`;
       box.appendChild(div);
+      markMatches(div.querySelector('h3'), query);
+      markMatches(div.querySelector('.body'), query);
     });
   }
 
   document.addEventListener('keydown', e => {
     if (e.ctrlKey && e.key === 'Enter') save();
     if (e.key === 'Escape') {
-      closeDraw(); closeDraft(); closeFocus(); closeChat(); closeFmtPopup();
+      closeDraw(); closeDraft(); closeFocus(); closeChat(); closeFmtPopup(); closeFlash();
     }
   });
   document.getElementById('search').addEventListener('input', render);
   fillSectionsDatalist();
+  buildPalette();
   render();
 
   /* ---------- Подсказки при наведении ---------- */
@@ -2010,13 +2086,13 @@
   }
 
   document.addEventListener('mouseover', e => {
-    const el = e.target.closest('button, label.photo-btn, .swatch, .nswatch, .chip, .tab, [title]');
+    const el = e.target.closest('button, label.photo-btn, .swatch, .nswatch, .chip, .tab, select, [title]');
     if (!el) return;
     hideTip();
     tipTimer = setTimeout(() => showTip(el), 250);
   });
   document.addEventListener('mouseout', e => {
-    const el = e.target.closest('button, label.photo-btn, .swatch, .nswatch, .chip, .tab, [title]');
+    const el = e.target.closest('button, label.photo-btn, .swatch, .nswatch, .chip, .tab, select, [title]');
     if (el) hideTip();
   });
   document.addEventListener('mousedown', hideTip);
@@ -2034,9 +2110,9 @@
     flakes = Array.from({ length: target }, () => ({
       x: Math.random() * snowCanvas.width,
       y: Math.random() * snowCanvas.height,
-      r: 1.2 + Math.random() * 2.8,      // размер снежинки
-      speed: 0.4 + Math.random() * 1.1,  // скорость падения
-      drift: Math.random() * 2 - 1,      // боковой снос
+      r: 1.2 + Math.random() * 2.8,
+      speed: 0.4 + Math.random() * 1.1,
+      drift: Math.random() * 2 - 1,
       phase: Math.random() * Math.PI * 2
     }));
   }
@@ -2062,7 +2138,6 @@
 
   window.addEventListener('resize', snowResize);
   snowResize();
-  /* Уважаем настройку «меньше анимации»: снег отключается в CSS и не запускается здесь */
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     requestAnimationFrame(snowTick);
   }
